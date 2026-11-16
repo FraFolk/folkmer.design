@@ -1,0 +1,256 @@
+---
+// Tre Storie: a public case study (my own client, not Capgemini).
+// DRAFT: the leading underscore keeps it off the build. Rename to tre-storie.astro when the images are ready.
+// Every <Ph> is an image placeholder: replace it with <img class="shot" src={url('/img/tre-storie/NAME.webp')} alt="..." />.
+import Base from '../../layouts/Base.astro';
+import CaseIntro from '../../components/CaseIntro.astro';
+import Icon from '../../components/Icon.astro';
+import BotChat from '../../components/BotChat.astro';
+import PhoneBrowser from '../../components/PhoneBrowser.astro';
+import { url } from '../../lib/url.js';
+
+---
+<Base title="Tre Storie: a product built around a shop's routine · Francesca Folkmer"
+  description="A three-person concept store in Milan had no time to run an e-commerce. I designed a product around their routine: a showcase with no checkout, a Book that prepares the visit and a Telegram bot that publishes from the phone.">
+  <article class="container case">
+    <CaseIntro
+      tags={['Retail', 'Product', 'Service design', 'End-to-end']}
+      title="Tre Storie: a product built around a shop's real routine"
+      facts={[['Client', 'Concept store in Milan'], ['Role', 'Solo, from research to code'], ['Built with', 'Claude, for design and code']]}
+    >
+      <Fragment slot="media"><div class="ts-cover">
+        <img class="ts-cover__bg" src={url('/img/tre-storie/cover-shop.webp')} alt="" width="765" height="1020" />
+        <span class="ts-cover__mac" aria-hidden="true">
+          <img src={url('/img/macbook-13.webp')} alt="" width="1974" height="1167" />
+          <span class="ts-cover__screen"><img src={url('/img/tre-storie/desk-home.webp')} alt="" width="1440" height="812" /></span>
+        </span>
+        <PhoneBrowser src="/img/tre-storie/mob-home.webp" class="ts-cover__phone" />
+        <span class="sr-only">In the Tre Storie shop, Giulia holds up a coat and a jumper in front of a mirror. In front, a laptop shows the Tre Storie home page.</span>
+      </div></Fragment>
+      <p>A <b>three-person concept store</b> had no time to run an e-commerce. I mapped how they already sold, in store and on Instagram, and designed a product around their real routine: a <b>showcase with no checkout</b>, a <b>Book</b> that prepares the visit, and a <b>Telegram bot</b> that publishes from the phone in under a minute.</p>
+    </CaseIntro>
+
+    <section class="split reveal" aria-labelledby="problem">
+      <div class="split__text">
+        <div class="split__title">
+          <p class="eyebrow">The problem</p>
+          <h2 id="problem" class="h2">No time for an online shop</h2>
+        </div>
+        <div class="prose">
+          <p>Tre Storie is a concept store in Milan: clothes, accessories and things for the home. They once had an e-commerce. It needed someone at a computer every day, and the three of them were in the shop. So the site went quiet, and for two years they had none.</p>
+          <p>The real question wasn't "how do we sell online?". It was <b>"what can this team keep alive without extra work?"</b>.</p>
+        </div>
+      </div>
+      <div class="split__media"><img class="shot shot--bare" src={url('/img/tre-storie/no-ecommerce.svg')} alt="An empty online shop in a browser window, with a cart at zero, crossed out by an orange X." width="800" height="500" loading="lazy" /></div>
+    </section>
+
+    <section class="strategy reveal" aria-labelledby="mapping">
+      <div class="split__title">
+        <p class="eyebrow">How they already sold</p>
+        <h2 id="mapping" class="h2">I mapped the routine first</h2>
+      </div>
+      <p class="strategy__lead">In the shop and on Instagram, Giulia and Giovanna already did the work: they built looks piece by piece, gave personal advice and put real care into gifts. Every opportunity comes from something they already do, so they feed the site with material they make anyway.</p>
+      <div class="table-wrap">
+        <table class="map">
+          <thead><tr><th scope="col">What they already do</th><th scope="col">The opportunity</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Post looks on Instagram</th><td>Show complete looks, not just products</td></tr>
+            <tr><th scope="row">Pick the pieces worth showing</th><td>Keep a small selection, not a full catalogue</td></tr>
+            <tr><th scope="row">Choose and wrap gifts with care</th><td>Bring the gift experience to an online purchase</td></tr>
+            <tr><th scope="row">Know their customers by name</th><td>Build a thread between customers and the team, so they get to know each other</td></tr>
+            <tr><th scope="row">Take photos on the phone and post them</th><td>Make updating the site feel like something they already know</td></tr>
+            <tr><th scope="row">Talk to customers on WhatsApp and in the shop</th><td>Bring people back to where they already talk</td></tr>
+            <tr><th scope="row">Follow and advise each customer in the shop</th><td>Bring that advice onto the site</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="decisions" aria-labelledby="product">
+      <div class="split__title reveal">
+        <p class="eyebrow">The product</p>
+        <h2 id="product" class="h2">Two tools: one for people who buy, one for people who sell</h2>
+      </div>
+
+      <div class="split reveal">
+        <div class="split__text">
+          <div class="split__title"><p class="eyebrow">For customers</p><h3 class="h3">A showcase with no checkout</h3></div>
+          <p>No cart, no shipping, no stock to sync. The site shows <b>looks</b>, not a product grid: full outfits with a comment from Giulia and Giovanna. Next to them, a few <b>pieces of the moment</b> and the <b>gifts</b>, with a gift card you can personalise.</p>
+          <p>Every page ends in the same place: a WhatsApp message to the shop, for sizes, colours or a visit.</p>
+        </div>
+        <div class="split__media">
+          <figure class="showcase">
+            <span class="showcase__mac" aria-hidden="true">
+              <img src={url('/img/macbook-13.webp')} alt="" width="1974" height="1167" loading="lazy" />
+              <span class="showcase__screen"><img src={url('/img/tre-storie/desk-home.webp')} alt="" width="1440" height="812" loading="lazy" /></span>
+            </span>
+            <span class="phone-mock showcase__phone" data-rec>
+              <span class="phone-mock__screen bookrec__screen">
+                <span class="bookrec__status" aria-hidden="true"><b>9:41</b></span>
+                <span class="bookrec__url" aria-hidden="true">trestorie.it</span>
+                <img class="bookrec__img" src={url('/img/tre-storie/buono-first.webp')} data-anim={url('/img/tre-storie/buono-cut.webp')} alt="A recording on the phone: the gift card from the email, shown at the till. The scissors slide to the end and the card is cut and marked as used." width="375" height="812" loading="lazy" />
+              </span>
+              <img class="phone-mock__frame" src={url('/img/iphone-15-pro.webp')} alt="" />
+            </span>
+            <figcaption class="sr-only">The Tre Storie home page on a laptop, with complete looks and a comment for each piece. In front, a phone shows the Christmas gift card: step 1 of 5, choose the card.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="split reveal">
+        <div class="split__text">
+          <div class="split__title"><p class="eyebrow">For customers</p><h3 class="h3">A Book that prepares the visit</h3></div>
+          <p>Like a look or a piece and it goes into your <b>Book</b>, a personal board. Share it with a friend, use it as a gift list, or send it to Tre Storie. Then they know your taste before you walk in.</p>
+          <p>The site doesn't replace the advice in the shop. It gets it started.</p>
+        </div>
+        <div class="split__media">
+          <figure class="bookrec" data-bookrec data-rec>
+            <span class="bookrec__mac" aria-hidden="true"><img src={url('/img/macbook-13.webp')} alt="" width="1974" height="1167" loading="lazy" /><span class="bookrec__desk"><img src={url('/img/tre-storie/desk-book.webp')} alt="" width="1440" height="812" loading="lazy" /></span></span>
+            <span class="phone-mock bookrec__phone">
+              <span class="phone-mock__screen bookrec__screen">
+                <span class="bookrec__status" aria-hidden="true"><b>9:41</b></span>
+                <span class="bookrec__url" aria-hidden="true">trestorie.it</span>
+                <img class="bookrec__img" src={url('/img/tre-storie/book-still.webp')} data-anim={url('/img/tre-storie/book-flow.webp')} alt="A recording on the phone: four Christmas gifts get a heart, the Book opens with them inside, and the finger stops on Share your book." width="375" height="812" loading="lazy" />
+              </span>
+              <img class="phone-mock__frame" src={url('/img/iphone-15-pro.webp')} alt="" />
+            </span>
+          </figure>
+        </div>
+      </div>
+
+      <div class="split reveal">
+        <div class="split__text">
+          <div class="split__title"><p class="eyebrow">For the people at Tre Storie</p><h3 class="h3">A Telegram bot instead of a CMS</h3></div>
+          <p>In the shop there's no time for a computer: customers walk in. Taking the work home means matching photos and remembering prices at night. So I asked Giulia: what do you already know how to use? <b>The chat.</b> It's what she uses every day, with customers too.</p>
+          <p>The bot guides her step by step: create, change or remove, then a name, a photo, a price. If a customer interrupts her, the bot waits and picks up from the next step. When she taps <b>Publish</b>, the site rebuilds, and the bot tells her only when it's really online.</p>
+        </div>
+        <div class="split__media"><BotChat /></div>
+      </div>
+    </section>
+
+    <section class="duet reveal" aria-labelledby="ai">
+      <div class="split__title">
+        <p class="eyebrow">Working with AI</p>
+        <h2 id="ai" class="h2">One designer, Claude, and about nine days</h2>
+      </div>
+      <p class="duet__lead">Research, design, code and the bot: I did it all on my own with Claude, in about nine working days spread over a few weeks. Site, bot, gift card payments, emails and launch.</p>
+      <div class="duet__cards">
+        <div class="duet__card">
+          <h3 class="h4">What I did</h3>
+          <ul>
+            <li>Talked to the shop and mapped how they work</li>
+            <li>Wrote the rules once: voice, visual style, accessibility</li>
+            <li>Sketched the interface. Figma was a whiteboard</li>
+            <li>Decided every step. Nothing went live without my ok</li>
+          </ul>
+        </div>
+        <div class="duet__card duet__card--alt">
+          <h3 class="h4">What Claude did</h3>
+          <ul>
+            <li>A team of agents checked flows, accessibility and copy, so they stayed correct and usable</li>
+            <li>A team of development agents wrote the code</li>
+            <li>Integrated gift card payments and automatic emails</li>
+            <li>Programmed the Telegram bot</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="why reveal" aria-labelledby="why">
+      <div class="split__title">
+        <p class="eyebrow">What I learned</p>
+        <h2 id="why" class="h2">Design for the team, not just the visitor</h2>
+      </div>
+      <p class="why__text">The best feature isn't one the customers see. It's the bot. A site is only as good as the people who keep it alive, so I started from their day, not from a template.</p>
+    </section>
+
+    <section class="final reveal" aria-labelledby="final">
+      <h2 id="final" class="h2">Curious to see the final result?</h2>
+      <a class="roll" href="https://trestorie.it/" target="_blank" rel="noopener">
+        <span>Visit the live site<span class="sr-only"> (opens in a new tab)</span></span>
+        <span class="roll__ball" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
+      </a>
+      <figure class="qr">
+        <img src={url('/img/tre-storie/qr.svg')} alt="QR code to trestorie.it" width="160" height="160" loading="lazy" />
+        <figcaption>Or scan it with your phone</figcaption>
+      </figure>
+    </section>
+  </article>
+</Base>
+
+<script>
+  // the recordings (gift card, Book) play once when they come into view; reduced motion: the still frame stays
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.querySelectorAll('[data-rec]').forEach((rec) => {
+      const img = rec.querySelector('img[data-anim]');
+      new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); img.src = img.dataset.anim; } }, { threshold: 0.6 }).observe(rec);
+    });
+  }
+</script>
+
+<style>
+  /* cover: the shop photo, with a MacBook and a phone in front showing the site */
+  .ts-cover { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; container-type: size; background: #c8c1ba; }
+  /* the photo is wider than the box on the right, so its light right edge (the mirror frame) stays out */
+  .ts-cover__bg { position: absolute; top: -8px; left: -8px; width: calc(112% + 16px); height: calc(100% + 16px); max-width: none; object-fit: cover; object-position: 30% 28%; }
+  /* the MacBook rests on the bottom edge of the cover */
+  .ts-cover__mac { position: absolute; left: 68%; bottom: 0; width: min(52cqw, 128cqh); transform: translate(-50%, 3.4%); /* the PNG has a soft shadow under the base: push it out so the base sits on the edge */ filter: drop-shadow(0 -6px 30px rgba(36,33,30,.3)); }
+  /* the phone stands in front of the MacBook, slightly over its right side, on the same edge */
+  .ts-cover :global(.ts-cover__phone) { position: absolute; left: min(calc(68% + min(52cqw, 128cqh) * .36), calc(95% - min(13cqw, 30cqh))); /* never touches the right edge */ bottom: 0; width: min(13cqw, 30cqh); filter: drop-shadow(0 12px 28px rgba(36,33,30,.35)); }
+  .ts-cover__mac > img { width: 100%; height: auto; display: block; }
+  .ts-cover__screen { position: absolute; left: 11.5%; top: 5.8%; width: 77%; height: 79.2%; overflow: hidden; background: #f6f5f3; }
+  .ts-cover__screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .shot { width: 100%; height: auto; display: block; border-radius: var(--radius-l); box-shadow: 0 0 0 1px var(--line); }
+  /* showcase: the site on a MacBook, the Christmas gift card on a phone in front, bottom right */
+  .showcase { position: relative; width: 100%; margin: 0; padding: 0 8% 8% 0; box-sizing: border-box; }
+  .showcase__mac { position: relative; display: block; }
+  .showcase__mac > img { width: 100%; height: auto; display: block; }
+  /* the screen area of macbook-13.webp (same as the Alé timeline) */
+  .showcase__screen { position: absolute; left: 11.5%; top: 5.8%; width: 77%; height: 79.2%; overflow: hidden; background: #f6f5f3; }
+  .showcase__screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .showcase :global(.showcase__phone) { position: absolute; right: 0; bottom: 0; width: 26%; filter: drop-shadow(0 16px 32px rgba(18,22,20,.22)); }
+  /* the Book recording: plays once when it comes into view, then rests on Share. Reduced motion: the last frame, still */
+  /* same layout as the showcase: the Book on a MacBook (still), the phone in front plays the recording */
+  .bookrec { position: relative; width: 100%; margin: 0; padding: 0 8% 8% 0; box-sizing: border-box; }
+  .bookrec__mac { position: relative; display: block; }
+  .bookrec__mac > img { width: 100%; height: auto; display: block; }
+  .bookrec__desk { position: absolute; left: 11.5%; top: 5.8%; width: 77%; height: 79.2%; overflow: hidden; background: #f6f5f3; }
+  .bookrec__desk img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .bookrec .bookrec__phone { position: absolute; right: 0; bottom: 0; width: 26%; filter: drop-shadow(0 16px 32px rgba(18,22,20,.22)); }
+  :is(.bookrec, .showcase) :global(.bookrec__screen) { display: flex; flex-direction: column; overflow: hidden; background: #fff; container-type: inline-size; }
+  /* the Book: clipped a hair inside the frame. The gift card keeps the standard screen box, so no light edge shows around it */
+  .bookrec :global(.bookrec__phone .bookrec__screen) { left: 5.4%; top: 2.5%; width: 89.2%; height: 95%; }
+  .bookrec__status { flex: none; height: 12cqw; padding: 0 10cqw 1.5cqw; display: flex; align-items: center; font-size: 4.2cqw; color: var(--ink); }
+  .bookrec__url { flex: none; margin: 0 4cqw 2cqw; padding: 2cqw 0; border-radius: 3cqw; background: #edeae8; text-align: center; font-size: 3.8cqw; color: var(--ink); }
+  .bookrec__img { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; display: block; }
+  /* optical centring: the eyebrow and title weigh on the top of the text, so the images sit a little lower */
+  @media (min-width: 901px) { .split .split__media { margin-top: clamp(24px, 3vw, 48px); } }
+  .shot.shot--bare { border-radius: 0; box-shadow: none; }
+  .duet { display: flex; flex-direction: column; gap: var(--space-block); }
+  .duet__lead { max-width: 760px; font-size: var(--fs-lead); }
+  .duet__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .duet__card { display: flex; flex-direction: column; gap: 16px; padding: var(--space-inset); border-radius: var(--radius-l); background: var(--surface); }
+  .duet__card--alt { background: var(--surface-2); }
+  .duet ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-2); }
+  .qr { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; }
+  .qr img { width: 160px; height: 160px; padding: 16px; border-radius: var(--radius-l); background: var(--white); box-shadow: 0 0 0 1px var(--line); }
+  .qr figcaption { font-size: var(--fs-caption); color: var(--ink-2); }
+  @media (max-width: 760px) { .duet__cards { grid-template-columns: 1fr; } }
+  /* image placeholders: remove with the last one */
+
+  .strategy, .why { display: flex; flex-direction: column; gap: var(--space-block); }
+  .strategy__lead { max-width: 760px; font-size: var(--fs-lead); }
+  .table-wrap { overflow-x: auto; }
+  .map { width: 100%; border-collapse: collapse; }
+  .map th, .map td { padding: 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .map thead th { color: var(--ink-2); font-weight: 500; }
+  .map tbody th { font-weight: 600; width: 40%; }
+  .list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+  .decisions { display: flex; flex-direction: column; gap: var(--space-section); }
+  .decisions > .split__title { margin-bottom: calc(var(--space-block) - var(--space-section)); }
+
+  .why { display: flex; flex-direction: column; gap: var(--space-block); }
+  .why__text { max-width: 760px; font-size: var(--fs-lead); }
+  .final { display: flex; flex-direction: column; align-items: center; gap: var(--space-block); text-align: center; }
+</style>

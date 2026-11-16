@@ -1,0 +1,38 @@
+---
+// AI Lab on the home: three small cards, not links. Desktop: a grid of 3. Small screens: a swipeable row (scroll snap).
+const items = [
+  { title: 'My AI agents team',
+    text: 'The team I build every project with. I wrote three Claude plugins with 29 agents, each with a job: from research and UX to copy, accessibility and launch.',
+    tags: ['Claude Code', 'Agents', 'Plugins', 'Design ops'] },
+  { title: 'Accessible PDFs, with AI',
+    text: 'PDFs are everywhere and almost never accessible. So I built a platform that does exactly this: it uses AI to make them readable for everyone, screen readers included.',
+    tags: ['Accessibility', 'PDF'] },
+  { title: 'My morning briefing',
+    text: 'A small team of agents that helps me start the day: where things stand, what moved, what needs me. Nothing goes out without my OK.',
+    tags: ['Agents', 'Routines', 'Productivity'] },
+];
+---
+<ul class="lg" role="list" aria-label="AI projects">
+  {items.map((it) => (
+    <li class="lg__card">
+      <h3 class="lg__title">{it.title}</h3>
+      <p class="lg__text">{it.text}</p>
+      <ul class="lg__tags" role="list" aria-label="Topics">{it.tags.map((t) => <li>{t}</li>)}</ul>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .lg { list-style: none; margin: 0; padding: 8px 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .lg__card { display: flex; flex-direction: column; gap: 12px; padding: 28px 24px; border-radius: var(--radius-l); background: var(--white); box-shadow: 0 6px 24px rgba(18,22,20,.08); text-align: left; }
+  .lg__title { font-size: var(--fs-h4); font-weight: 500; line-height: 1.2; }
+  .lg__text { color: var(--ink-2); }
+  .lg__tags { list-style: none; margin: auto 0 0; padding: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .lg__tags li { padding: 6px 12px; border-radius: var(--radius-s); background: var(--surface); font: 400 var(--fs-meta)/1.2 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink-2); }
+  /* tablet and mobile: a carousel you swipe, the next card peeking in */
+  @media (max-width: 1000px) {
+    .lg { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding-inline: 16px; margin-inline: -16px; gap: 16px; scrollbar-width: none; }
+    .lg::-webkit-scrollbar { display: none; }
+    .lg__card { flex: 0 0 min(82%, 360px); scroll-snap-align: start; }
+  }
+</style>

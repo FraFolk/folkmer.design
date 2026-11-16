@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#121614" flood-opacity=".10"/></filter></defs>
+  <g transform="translate(110 60)">
+    <rect width="580" height="380" rx="20" fill="#f6f5f3" stroke="#e4dfda" stroke-width="1" filter="url(#sh)"/>
+    <path d="M0 20 a20 20 0 0 1 20 -20 h540 a20 20 0 0 1 20 20 v28 h-580 z" fill="#edeae8"/>
+    <circle cx="26" cy="24" r="6" fill="#c8c1ba"/><circle cx="46" cy="24" r="6" fill="#c8c1ba"/><circle cx="66" cy="24" r="6" fill="#c8c1ba"/>
+    <rect x="100" y="14" width="300" height="20" rx="10" fill="#f6f5f3"/>
+    <g transform="translate(520 12)" fill="none" stroke="#443f3a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 2 h5 l4 16 h16 l3 -11 h-21"/><circle cx="11" cy="22" r="1.6" fill="#443f3a"/><circle cx="23" cy="22" r="1.6" fill="#443f3a"/>
+    </g>
+    <circle cx="548" cy="14" r="8" fill="#d74b3e"/><text x="548" y="18" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">0</text>
+    <g fill="#edeae8">
+      <rect x="32" y="76" width="160" height="150" rx="12"/><rect x="210" y="76" width="160" height="150" rx="12"/><rect x="388" y="76" width="160" height="150" rx="12"/>
+      <rect x="32" y="240" width="110" height="10" rx="5"/><rect x="210" y="240" width="110" height="10" rx="5"/><rect x="388" y="240" width="110" height="10" rx="5"/>
+      <rect x="32" y="258" width="60" height="10" rx="5"/><rect x="210" y="258" width="60" height="10" rx="5"/><rect x="388" y="258" width="60" height="10" rx="5"/>
+    </g>
+    <g fill="#c8c1ba">
+      <rect x="32" y="290" width="160" height="40" rx="20"/><rect x="210" y="290" width="160" height="40" rx="20"/><rect x="388" y="290" width="160" height="40" rx="20"/>
+    </g>
+    <g font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#fcfcfa" text-anchor="middle">
+      <text x="112" y="315">Add to cart</text><text x="290" y="315">Add to cart</text><text x="468" y="315">Add to cart</text>
+    </g>
+  </g>
+  <g stroke="#d74b3e" stroke-width="18" stroke-linecap="round">
+    <path d="M340 190 L460 310"/><path d="M460 190 L340 310"/>
+  </g>
+</svg>

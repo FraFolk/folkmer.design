@@ -3,16 +3,20 @@
 // (the underscore keeps it out of the build). To bring it back: rename it and set this to true.
 const SHOW_PIERI = false;
 import Base from '../layouts/Base.astro';
-import LabCarousel from '../components/LabCarousel.astro';
+import LabGrid from '../components/LabGrid.astro';
 import Whiteboard from '../components/Whiteboard.astro';
 import Icon from '../components/Icon.astro';
 import CaseGate from '../components/CaseGate.astro';
 import DeviceDuo from '../components/DeviceDuo.astro';
+import PhoneBrowser from '../components/PhoneBrowser.astro';
 import { projects, ale } from '../lib/projects.js';
 import { url } from '../lib/url.js';
-
-// Clients I've worked with. Logos go in public/img/brands/<slug>.svg (or .webp); without a file only the name shows.
 import { existsSync } from 'node:fs';
+
+// Tre Storie case page
+const TRE_STORIE = '/work/tre-storie/';
+
+// Clients I have worked with. Logos go in public/img/brands/<slug>.svg (or .webp); without a file only the name shows.
 const brands = ['Aon', 'Crédit Agricole', 'Intesa Sanpaolo', 'Arcaplanet', 'Bancomat', 'Nexi', 'Poste Italiane', 'Sky', 'Telepass Pay X'].map((name) => {
   const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
   const file = ['svg', 'webp', 'png'].map((x) => `/img/brands/${slug}.${x}`).find((f) => existsSync(`public${f}`));
@@ -74,8 +78,11 @@ const quotes = [
 
   <!-- 1. End to end: the story first, the (secret) project below -->
   <section id="work" class="story container" aria-labelledby="e2e-title" tabindex="-1">
-    <h2 id="e2e-title" class="h2 story__title reveal">I follow products from the first workshop to the last handoff.</h2>
-    <p class="story__lead reveal">On big products I don't stop at the screens: functional analysis, flows, UI, and the developers' questions on a Friday afternoon.</p>
+    <div class="work-pin" data-work-pin>
+    <div class="story__head">
+      <h2 id="e2e-title" class="h2 story__title reveal">I follow products from the first workshop to the last handoff.</h2>
+      <p class="story__lead reveal">On big products I don't stop at the screens: functional analysis, flows, UI, and the developers' questions on a Friday afternoon.</p>
+    </div>
     <div class="cases">
     {SHOW_PIERI && (
     <a class="secret-case reveal" href={url('/work/studio-pieri/')}>
@@ -88,18 +95,25 @@ const quotes = [
       <span class="secret-case__cover"><DeviceDuo desktop="/img/pieri/desk-index.webp" mobile="/img/pieri/mob-index.webp" /></span>
     </a>
     )}
+    <a class="secret-case reveal" href={url(TRE_STORIE)}>
+      <span class="secret-case__text">
+        <span class="secret-case__meta"><span class="secret-case__tags">Retail · Product · End-to-end</span></span>
+        <span class="secret-case__title">A product built around a shop&rsquo;s real routine.</span>
+        <span class="secret-case__sub"><b>Tre Storie</b>, a concept store in Milan, had no time for an online shop. So I designed one that fits their day: a showcase with no checkout, a Book that prepares the visit and a Telegram bot to publish from the phone.</span>
+        <span class="secret-case__cta">Read the case <Icon name="arrow-right" size={18} /></span>
+      </span>
+      <span class="secret-case__cover"><span class="tsduo" aria-hidden="true">
+        <span class="tsduo__mac"><img src={url('/img/macbook-13.webp')} alt="" width="1974" height="1167" loading="lazy" /><span class="tsduo__screen"><img src={url('/img/tre-storie/desk-home.webp')} alt="" loading="lazy" /></span></span>
+        <PhoneBrowser src="/img/tre-storie/mob-home.webp" class="tsduo__phone" />
+      </span></span>
+    </a>
     <a class="secret-case reveal" href={url('/work/aon/')} data-gate="aon" data-gate-title="Aon: joined to execute, ended up owning the design">
       <span class="secret-case__text">
         <span class="secret-case__meta"><span class="secret-case__tags">Insurance · End-to-end · Ownership</span><span class="lock-chip"><span class="lock-chip__icons" aria-hidden="true"><Icon name="lock-closed" size={14} class="lock-chip__closed" /><Icon name="lock-open" size={14} class="lock-chip__open" /></span> Private</span></span>
         <span class="secret-case__title">Joined to execute. Ended up owning the design.</span>
         <span class="secret-case__sub">An insurance platform for <b>Aon</b> where I became the only design reference, from functional analysis to developer handoff.</span>
       </span>
-      <span class="secret-case__cover">
-        <span class="mac">
-          <img class="mac__body" src={url('/img/macbook.webp')} alt="" width="1600" height="950" loading="lazy" />
-          <span class="mac__screen"><img src={url('/img/aon-screen.webp')} alt="" loading="lazy" /></span>
-        </span>
-      </span>
+      <span class="secret-case__cover"><img class="aon-duo" src={url('/img/aon-duo-blur.webp')} alt="" width="952" height="488" loading="lazy" /></span>
     </a>
     <a class="secret-case reveal" href={url('/work/credit-agricole/')} data-gate="credit-agricole" data-gate-title="Crédit Agricole: evolving an app people already love">
       <span class="secret-case__text">
@@ -111,6 +125,7 @@ const quotes = [
         <span class="phones-box"><img class="secret-case__phones" src={url('/img/ca-phones.webp')} alt="" width="1450" height="1223" loading="lazy" /></span>
       </span>
     </a>
+    </div>
     </div>
   </section>
 
@@ -146,7 +161,7 @@ const quotes = [
     </a>
   </section>
 
-  <!-- 4. Lab: the flask tips over, the spill becomes the stage for the cards -->
+  <!-- 4. Lab: a click tips the flask over; the projects are a small grid of notes, not links -->
   <section class="lab-section" aria-labelledby="lab-title" data-lab>
     <div class="container lab-head">
       <div class="lab-head__title">
@@ -156,13 +171,10 @@ const quotes = [
         </button>
         <h2 id="lab-title">AI Lab</h2>
       </div>
-      <p>What I build and explore with AI.</p>
+      <p>What I build and explore with AI.<br />Want to compare notes on it? <a href="#contact">Write to me</a>.</p>
     </div>
-    <div class="lab-stage">
-      <svg class="spill" viewBox="0 0 1400 620" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M612 52c58-14 96 22 148 18 66-5 92-46 162-38 84 9 96 72 168 84 78 13 150-26 214 18 58 40 26 104 44 156 20 58 82 84 60 150-24 72-118 74-180 104-70 34-64 96-142 118-86 24-136-34-218-28-74 6-108 62-188 58-82-4-106-60-176-82-76-24-162 4-212-54-46-54 6-118-14-178-18-56-104-82-86-150 18-70 112-78 174-108 56-27 74-74 142-86 58-10 92 32 144 18z" />
-      </svg>
-      <LabCarousel intro />
+    <div class="lab-stage container">
+      <LabGrid />
     </div>
   </section>
 
@@ -274,6 +286,22 @@ const quotes = [
   /* the three cases: same height, always */
   .cases { width: 100%; margin-top: 12px; display: grid; grid-auto-rows: 1fr; gap: 8px; }
   .cases .secret-case { margin-top: 0; }
+  /* stacking cards: each case sticks near the top and the next one slides over it;
+     the one underneath shrinks a little and dims (set by the script below) */
+  .cases { gap: 24px; max-width: 1080px; margin-inline: auto; }
+  .cases .secret-case { position: relative; min-height: 0; }
+  /* same rhythm as the other sections: 24px title to lead, 36px lead to cards */
+  .story__head { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .work-pin { display: flex; flex-direction: column; gap: 24px; }
+  /* stacking cards (desktop, set up by the script): title, lead and cards are pinned in one stage;
+     scrolling brings each card up over the previous one, a little lower each time. When the third has landed,
+     the whole block scrolls away together. Cards underneath get slightly darker: front = lightest */
+  .work-pin { width: 100%; }
+  /* the block sits in the page like any other section, and stops under the header when it reaches it */
+  #work.is-pinned .work-pin { position: sticky; top: 104px; }
+  #work.is-pinned .cases { display: block; position: relative; height: var(--stack-h); }
+  #work.is-pinned .cases .secret-case { position: absolute; left: 0; right: 0; top: 0; margin: 0; transform: translateY(var(--y, 0px)) scale(var(--s, 1)); transform-origin: 50% 0; will-change: transform; }
+  #work.is-pinned .cases .secret-case::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #121614; opacity: var(--dim, 0); pointer-events: none; z-index: 3; }
   .secret-case { margin-top: 12px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--surface); color: var(--ink); border-radius: var(--radius-card); overflow: hidden; text-decoration: none; min-height: 344px; text-align: left; align-items: center; }
   .secret-case__text { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: var(--space-inset); }
   .secret-case__tags { font-style: italic; color: var(--ink-2); }
@@ -297,15 +325,25 @@ const quotes = [
   .secret-case:is(:hover, :focus-visible) .lock-chip { background: var(--btn); }
   .secret-case:is(:hover, :focus-visible) .lock-chip :global(.lock-chip__closed) { opacity: 0; }
   .secret-case:is(:hover, :focus-visible) .lock-chip :global(.lock-chip__open) { opacity: 1; }
-  .secret-case__cover { position: relative; display: block; padding: 24px 32px 24px 0; }
+  .secret-case__cover { position: relative; display: block; padding: 20px 32px 20px 0; }
   /* every cover takes the same box, a bit bigger, and its visible device sits in the middle */
-  .secret-case__cover > :global(*) { max-width: 520px; margin-inline: auto; }
+  .secret-case__cover > :global(*) { max-width: 420px; margin-inline: auto; }
   /* the mockup files carry a shadow on the left: shift them so the devices look centred */
   .secret-case__cover > .mac { transform: translateX(-12%); }
   .secret-case__cover > :global(.duo) { transform: translateX(-7%); }
+  /* Aon: laptop and tablet, screens blurred (NDA) */
+  .aon-duo { width: 100%; height: auto; display: block; }
+  .secret-case__cover > .aon-duo { max-width: 470px; }
+  /* Tre Storie: the same MacBook as the case cover, the phone in front on the right */
+  .tsduo { position: relative; display: block; padding: 0 9% 7% 0; }
+  .tsduo__mac { position: relative; display: block; }
+  .tsduo__mac > img { width: 100%; height: auto; display: block; }
+  .tsduo__screen { position: absolute; left: 11.5%; top: 5.8%; width: 77%; height: 79.2%; overflow: hidden; background: #f6f5f3; }
+  .tsduo__screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .tsduo :global(.tsduo__phone) { position: absolute; right: 0; bottom: 0; width: 25%; filter: drop-shadow(0 16px 32px rgba(18,22,20,.22)); }
   /* same box as the MacBook on the Aon card, so both cards are the same height; phones a bit smaller inside */
-  .phones-box { position: relative; display: block; aspect-ratio: 1600 / 950; }
-  .secret-case__phones { position: absolute; inset: 0; margin: auto; width: 100%; height: 82%; object-fit: contain; }
+  .phones-box { position: relative; display: block; aspect-ratio: 16 / 10; }
+  .secret-case__phones { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; object-fit: contain; }
   .mac__body { width: 100%; height: auto; display: block; }
   .mac { position: relative; display: block; }
   .mac__screen { position: absolute; left: 34.1%; top: 2.32%; width: 56.9%; height: 62.2%; display: block; overflow: hidden; border-radius: 4px 4px 0 0; }
@@ -322,6 +360,14 @@ const quotes = [
   .a11y__sub b { font-weight: 600; color: var(--ink); }
   /* the CPACC badge, slightly tilted like a rubber stamp */
   .a11y__text { display: flex; flex-direction: column; gap: 16px; }
+  /* small screens: the stamp takes its own space above the text, so it never covers it */
+  @media (max-width: 760px) {
+    /* the stamp sits on the card corner, mostly outside, and ends above the first line of text */
+    .a11y { margin-top: 48px; }
+    .a11y__stamp { top: -34px; right: 12px; width: 80px; }
+    .a11y__tags { padding-right: 84px; }
+    .a11y__title { padding-right: 0; }
+  }
 
   .ale-card { position: relative; display: block; width: 100%; margin-top: 12px; border-radius: var(--radius-card); overflow: hidden; text-decoration: none; color: var(--white); text-align: left; }
   .ale-card img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; transition: transform var(--dur-story) var(--ease-out); }
@@ -364,18 +410,13 @@ const quotes = [
   .flask__glass { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .flask__liquid { fill: var(--sage); transition: opacity var(--dur-fast) ease-out 150ms; }
   .flask__drop { position: absolute; left: -124.6%; top: 60%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50% 50% 50% 0; background: var(--sage); opacity: 0; transform: rotate(-45deg); }
-  .lab-stage { position: relative; margin-top: 24px; padding-bottom: 0; }
-  .spill { position: absolute; left: 46%; top: -30px; width: min(1240px, 90vw); height: calc(100% + 30px); overflow: visible; transform: translateX(-50%); z-index: 0; opacity: 0; transform: translateX(-50%) scale(.9); transform-origin: 42% 0; transition: opacity var(--dur-base) var(--ease-out) var(--dur-fast), transform var(--dur-base) var(--ease-out) var(--dur-fast); }
-  .spill path { fill: color-mix(in srgb, var(--sage) 22%, var(--bg)); }
-  .lab-stage :global(.lc) { position: relative; z-index: 1; }
-  @media (max-width: 700px) { .spill { width: 180vw; left: 50%; } }
+  .lab-stage { position: relative; margin-top: 40px; }
+  .lab-head a { color: inherit; text-underline-offset: 3px; }
+  .lab-head a:hover { color: var(--orange-text); }
   .lab-section.is-poured .flask svg { transform: rotate(-90deg); }
   .lab-section.is-poured .flask__liquid { opacity: 0; }
   .lab-section.is-poured .flask__drop { animation: drop var(--dur-base) cubic-bezier(.7,0,.84,0) 100ms 1 both; }
-  .lab-section.is-poured .spill { opacity: 1; transform: translateX(-50%) scale(1); }
   @keyframes drop { 0% { opacity: 1; transform: translate(0, 0) rotate(-45deg) scale(1); } 100% { opacity: 0; transform: translate(-4px, 150px) rotate(-45deg) scale(1.6); } }
-  :global(.no-js) .lab-section :global(.lc__card) { opacity: 1; translate: none; }
-  :global(.no-js) .spill { opacity: 1; transform: translateX(-50%); }
 
   @media (max-width: 900px) {
     .secret-case { grid-template-columns: 1fr; }
@@ -387,9 +428,7 @@ const quotes = [
     .plot__new { clip-path: none; transition: none; }
     .story__arrow { animation: none; }
     .cert__mark { background-size: 100% 100%; transition: none; }
-    .flask svg, .spill, .lab-section :global(.lc__card) { transition: none !important; }
-    .spill { opacity: 1; transform: translateX(-50%); }
-    .lab-section :global(.lc__card) { opacity: 1; translate: none; }
+    .flask svg { transition: none !important; }
   }
 
   /* ---------- Work ---------- */
@@ -410,6 +449,55 @@ const quotes = [
 </style>
 
 <script>
+  // Stacking project cards (like a deck): every card sticks; a card taller than the screen sticks by its bottom,
+  // so its button is always seen before the next card covers it.
+  const work = document.querySelector('#work'), pin = document.querySelector('[data-work-pin]');
+  const stack = [...document.querySelectorAll('.cases .secret-case')];
+  const casesBox = document.querySelector('.cases');
+  if (work && pin && stack.length > 1) {
+    const STEP = 20;                 // each card lands this much lower than the one before
+    const big = matchMedia('(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
+    let travel = 0, ticking = false;
+    const layout = () => {
+      work.classList.remove('is-pinned');
+      work.style.height = '';
+      stack.forEach((c) => c.removeAttribute('style'));
+      // pin only when the whole block (title, lead, one card) fits under the header
+      const fits = big.matches && 104 + pin.offsetHeight - (stack.length - 1) * stack[0].offsetHeight <= innerHeight - 16;
+      if (!fits) return;
+      work.classList.add('is-pinned');
+      const h = Math.max(...stack.map((c) => c.offsetHeight));
+      stack.forEach((c) => (c.style.minHeight = h + 'px'));
+      casesBox.style.setProperty('--stack-h', h + STEP * (stack.length - 1) + 'px');
+      travel = innerHeight * 0.7;    // scroll needed to bring one card in
+      // the stage is one screen tall; the section adds the scroll for the cards, plus a short pause at the end
+      // the section is as tall as its content, plus the scroll that brings the cards in and a short pause at the end
+      work.style.height = pin.offsetHeight + travel * (stack.length - 1) + innerHeight * 0.15 + 'px';
+      frame();
+    };
+    const frame = () => {
+      ticking = false;
+      if (!work.classList.contains('is-pinned')) return;
+      const done = Math.min(Math.max(-work.getBoundingClientRect().top / travel, 0), stack.length - 1);
+      const off = innerHeight - casesBox.getBoundingClientRect().top; // from its slot to below the screen
+      stack.forEach((c, i) => {
+        const inP = i === 0 ? 1 : Math.min(Math.max(done - (i - 1), 0), 1); // 0 below the screen, 1 landed
+        const ease = 1 - Math.pow(1 - inP, 3);
+        // how covered this card is: each later card adds a little shade once it starts overlapping
+        let cover = 0; for (let k = i + 1; k < stack.length; k++) cover += Math.min(Math.max((done - (k - 1) - 0.5) * 2, 0), 1);
+        c.style.setProperty('--y', (i * STEP + (1 - ease) * off) + 'px');
+        c.style.setProperty('--s', (1 - cover * 0.025).toFixed(4));
+        c.style.setProperty('--dim', (cover * 0.06).toFixed(3));
+        c.style.zIndex = i + 1;
+      });
+    };
+    layout();
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+    addEventListener('resize', layout, { passive: true });
+    big.addEventListener('change', layout);
+    document.fonts?.ready.then(layout);
+  }
+
   // Clients strip: if the logos wrap, spread them evenly over the rows, so no logo is ever alone on a line.
   // The rows are worked out with arithmetic on the logo widths, and the width is set once:
   // changing the layout again and again made iOS Safari jump the scroll position in a loop.
@@ -434,6 +522,8 @@ const quotes = [
       // the first logo of each line gets no divider before it
       let line = 0;
       widths.forEach((w, i) => { const start = i === 0 || line + w > target; items[i].classList.toggle('is-row-start', start); line = start ? w : line + w; });
+      // then check against the real layout: a logo lower than the one before it opens a line
+      requestAnimationFrame(() => items.forEach((li, i) => li.classList.toggle('is-row-start', i === 0 || li.offsetTop > items[i - 1].offsetTop + 2)));
     };
     document.fonts?.ready.then(() => { widths = null; lastW = 0; apply(); });
     addEventListener('resize', apply, { passive: true });
@@ -483,27 +573,11 @@ const quotes = [
     setTimeout(() => { location.href = a.href; }, 320);
   }));
 
-  // Lab: the cards come in softly when the section is visible.
-  // Easter egg: click the flask (or browse the cards until it wobbles too much) and it tips over.
-  const lab = document.querySelector('[data-lab]');
-  if (lab) {
-    const lc = lab.querySelector('[data-lc]');
-    const enter = () => lc?.dispatchEvent(new CustomEvent('lc:enter'));
-    if (reduce || !('IntersectionObserver' in window)) enter();
-    else {
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); enter(); } }, { threshold: 0.25 });
-      io.observe(lab);
-    }
-    const flask = lab.querySelector('[data-flask]');
-    const tip = () => { lab.classList.add('is-poured'); flask.setAttribute('aria-label', 'The flask has tipped over'); flask.disabled = true; };
-    flask.addEventListener('click', tip);
-    let wobbles = 0;
-    lab.addEventListener('lc:move', () => {
-      if (lab.classList.contains('is-poured')) return;
-      wobbles += 1;
-      if (wobbles >= 3 || reduce) { tip(); return; }
-      flask.classList.remove('is-wobbling'); void flask.offsetWidth; flask.classList.add('is-wobbling');
-    });
-  }
+  // AI Lab: click the flask and it tips over (a single drop falls, nothing else).
+  const flask = document.querySelector('[data-lab] [data-flask]');
+  flask?.addEventListener('click', () => {
+    flask.closest('[data-lab]').classList.add('is-poured');
+    flask.setAttribute('aria-label', 'The flask has tipped over'); flask.disabled = true;
+  });
 
 </script>

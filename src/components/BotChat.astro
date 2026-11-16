@@ -1,0 +1,139 @@
+---
+// The Tre Storie Telegram bot, replayed as a chat: plays once when it scrolls into view,
+// with a Pause / Replay button (WCAG 2.2.2). Reduced motion: the whole chat, still.
+// The messages are the bot's real ones, in Italian.
+import { url } from '../lib/url.js';
+const steps = [
+  ['bot', 'Ciao! Che cosa vuoi fare?'], ['opt', ['Crea', 'Modifica', 'Rimuovi'], 0],
+  ['bot', 'Che cosa vuoi creare?'], ['opt', ['Un look', 'Un articolo donna', 'Un articolo uomo'], 0],
+  ['bot', 'Come si chiama il look?'], ['me', 'Calde sovrapposizioni'],
+  ['bot', 'Carica la prima foto. È il mezzo busto di tutto il look: scegli la foto che lo esalta di più.'], ['img', url('/img/tre-storie/gilet.webp')],
+  ['bot', 'Come si chiama questo pezzo?'], ['me', 'Gilet in ecopelliccia e maglia'],
+  ['bot', 'Quanto costa, in euro?'], ['me', '267'],
+  ['bot', 'Vuoi aggiungere un altro capo? Puoi arrivare a 5 capi in tutto.'], ['opt', ['Sì', 'No'], 1],
+  ['bot', 'Ok, vuoi pubblicare?'], ['opt', ['Pubblica', 'Torna al menu'], 0],
+  ['bot', 'Le modifiche sono state pubblicate con successo.'],
+];
+// the same conversation as plain text, for screen readers and as the still version
+const transcript = steps.map(([k, v, p]) => k === 'opt' ? ['me', v[p]] : k === 'img' ? ['img', v] : [k === 'ok' ? 'bot ok' : k, v]);
+---
+<figure class="botchat" data-botchat>
+  <div class="botchat__chat">
+    <div class="botchat__screen">
+      <ol class="botchat__still" lang="it" aria-label="The conversation with the bot">
+        {transcript.map(([cls, v]) => cls === 'img'
+          ? <li class="botchat__img"><img src={v} alt="The photo sent from the shop: a woman wearing a faux fur gilet and a jumper." width="400" height="400" loading="lazy" /></li>
+          : <li class={`botchat__m botchat__m--${cls.replace(' ', ' botchat__m--')}`}>{v}</li>)}
+      </ol>
+      <div class="botchat__live" aria-hidden="true"></div>
+      <span class="botchat__dot" aria-hidden="true"></span>
+      <button type="button" class="botchat__pause" hidden>Pause the chat</button>
+    </div>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(steps)} />
+</figure>
+
+<style>
+  /* Tre Storie's own colours (trestorie.it): linen, charcoal, ink */
+  .botchat { --ts-linen: #edeae8; --ts-charcoal: #24211e; --ts-ink: #34302c; margin: 0; display: flex; justify-content: center; }
+  /* a clean chat with no phone, centred. The height follows the text next to it (set by the script);
+     each new message arrives at the middle and the older ones rise and fade at the top */
+  .botchat__chat { width: min(100%, 380px); border-radius: var(--radius-l); }
+  .botchat__pause { position: absolute; left: 50%; bottom: 8px; z-index: 4; transform: translateX(-50%); min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--bg); color: var(--ink); font: inherit; clip-path: inset(50%); }
+  .botchat__pause:focus-visible { clip-path: none; outline: 3px solid var(--focus); outline-offset: 2px; }
+  .botchat__screen { position: relative; height: var(--h, 480px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .botchat__screen::before { content: ''; position: absolute; inset: 0 0 auto; height: 96px; background: linear-gradient(var(--bg), rgba(252,252,250,0)); z-index: 2; pointer-events: none; }
+  .botchat__still, .botchat__live { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .botchat__still { gap: 8px; }
+  /* desktop: new messages land in the lower third; smaller screens: near the bottom, so no empty gap under the chat */
+  .botchat__live { padding-bottom: calc(var(--h, 480px) * .12); }
+  @media (max-width: 900px) { .botchat__live { padding-bottom: 8px; } }
+  .botchat.is-live .botchat__still { position: absolute; inset: 0 0 auto; visibility: hidden; }
+
+  .botchat :global(.botchat__m) { max-width: 82%; padding: 9px 14px; border-radius: 18px; font-size: 15px; line-height: 1.35; white-space: pre-line; }
+  .botchat :global(.botchat__m--bot) { align-self: flex-start; background: var(--ts-linen); color: var(--ts-ink); border-bottom-left-radius: 6px; }
+  .botchat :global(.botchat__m--me) { align-self: flex-end; background: var(--ts-charcoal); color: #fff; border-bottom-right-radius: 6px; }
+  .botchat :global(.botchat__m--ok) { font-weight: 600; color: var(--ts-charcoal); background: var(--bg); border: 2px solid var(--ts-charcoal); }
+  .botchat__img { align-self: flex-end; }
+  .botchat__img img, .botchat__live :global(img) { display: block; width: 150px; height: 150px; object-fit: cover; border-radius: 18px; border-bottom-right-radius: 6px; }
+
+  .botchat__live :global(.item) { overflow: hidden; height: 0; flex: none; transition: height 420ms var(--ease-out); }
+  .botchat__live :global(.inner) { padding-top: 8px; display: flex; flex-direction: column; }
+  .botchat__live :global(.botchat__m), .botchat__live :global(img), .botchat__live :global(.opts) { opacity: 0; transform: translateY(10px) scale(.97); transition: opacity var(--dur-base) var(--ease-out), transform 380ms var(--ease-out); }
+  .botchat__live :global(img) { align-self: flex-end; }
+  .botchat__live :global(.show .botchat__m), .botchat__live :global(.show img), .botchat__live :global(.show .opts) { opacity: 1; transform: none; }
+  .botchat__live :global(.opts) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .botchat__live :global(.opts.gone) { opacity: 0; transform: scale(.96); transition-duration: var(--dur-fast); }
+  .botchat__live :global(.o) { font-size: 14px; padding: 7px 14px; border-radius: var(--radius-pill); border: 2px solid var(--ts-charcoal); color: var(--ts-charcoal); background: var(--bg); transition: background-color 120ms, color 120ms, transform 120ms; }
+  .botchat__live :global(.o.press) { background: var(--ts-charcoal); color: #fff; transform: scale(.93); }
+  .botchat__dot { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: rgba(18,22,20,.22); border: 2px solid rgba(255,255,255,.9); z-index: 3; opacity: 0; transform: scale(.6); transition: opacity 150ms, transform 150ms; pointer-events: none; }
+  .botchat__dot.on { opacity: 1; transform: scale(1); }
+</style>
+
+<script>
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-botchat]').forEach((fig) => {
+    if (reduce || !('IntersectionObserver' in window)) return; // the still chat stays
+    const steps = JSON.parse(fig.querySelector('script[type="application/json"]').textContent);
+    const live = fig.querySelector('.botchat__live');
+    const screen = fig.querySelector('.botchat__screen');
+    const dot = fig.querySelector('.botchat__dot');
+    let paused = false, run = 0;
+    fig.classList.add('is-live');
+    // height: about the text block beside it, never much more
+    const text = fig.closest('.split')?.querySelector('.split__text');
+    const size = () => { const t = text && innerWidth > 900 ? text.offsetHeight : 340; screen.style.setProperty('--h', Math.max(340, Math.min(t, 520)) + 'px'); };
+    size(); addEventListener('resize', size);
+    // no visible buttons: it plays once; a click (or Enter / Space) on the chat pauses and resumes it (WCAG 2.2.2)
+    const chat = fig.querySelector('.botchat__chat');
+    // the button is hidden until it gets keyboard focus; with a mouse or a finger, the chat itself is the target
+    const btn = fig.querySelector('.botchat__pause'); btn.hidden = false; chat.style.cursor = 'pointer';
+    const toggle = () => { paused = !paused; btn.textContent = paused ? 'Play the chat' : 'Pause the chat'; };
+    chat.addEventListener('click', toggle); // the button sits inside the chat, so its click arrives here too
+
+    // waits that stop while paused, and give up when a new run starts
+    const hold = async (ms, id) => { let left = ms, t = performance.now(); while (left > 0) { if (id !== run) throw 0; await wait(50); const now = performance.now(); if (!paused) left -= now - t; t = now; } };
+
+    async function add(node, id) {
+      const item = document.createElement('div'); item.className = 'item';
+      const inner = document.createElement('div'); inner.className = 'inner';
+      inner.appendChild(node); item.appendChild(inner); live.appendChild(item);
+      const h = inner.offsetHeight; requestAnimationFrame(() => { item.style.height = h + 'px'; });
+      await hold(140, id); item.classList.add('show');
+      return item;
+    }
+    const bubble = (cls, t) => { const p = document.createElement('div'); p.className = 'botchat__m ' + cls.split(' ').map((c) => 'botchat__m--' + c).join(' '); p.textContent = t; return p; };
+
+    async function play() {
+      const id = ++run; live.textContent = '';
+      try {
+        await hold(400, id);
+        for (const [k, v, pick] of steps) {
+          if (k === 'bot' || k === 'ok') { await add(bubble(k === 'ok' ? 'bot ok' : 'bot', v), id); await hold(v.length > 60 ? 1700 : 1100, id); }
+          if (k === 'me') { await add(bubble('me', v), id); await hold(900, id); }
+          if (k === 'img') { const i = new Image(); i.src = v; i.alt = ''; await add(i, id); await hold(1200, id); }
+          if (k === 'opt') {
+            const box = document.createElement('div'); box.className = 'opts';
+            const bs = v.map((t) => { const b = document.createElement('span'); b.className = 'o'; b.textContent = t; box.appendChild(b); return b; });
+            const item = await add(box, id); await hold(800, id);
+            const r = bs[pick].getBoundingClientRect(), s = screen.getBoundingClientRect();
+            dot.style.left = (r.left - s.left + r.width / 2) + 'px'; dot.style.top = (r.top - s.top + r.height / 2) + 'px';
+            dot.classList.add('on'); await hold(260, id);
+            bs[pick].classList.add('press'); await hold(220, id); dot.classList.remove('on');
+            await hold(250, id); box.classList.add('gone'); await hold(220, id);
+            // the answer takes the place of the buttons, in the same spot: no jump down and up
+            const inner = item.firstChild, me = bubble('me', v[pick]);
+            inner.replaceChildren(me); item.classList.remove('show');
+            item.style.height = inner.offsetHeight + 'px'; await hold(60, id); item.classList.add('show'); await hold(900, id);
+          }
+        }
+      } catch (err) { if (err !== 0) console.error(err); /* 0 = a newer run took over */ }
+    }
+
+    new IntersectionObserver((entries, io) => {
+      if (entries[0].isIntersecting) { io.disconnect(); play(); }
+    }, { threshold: 0.5 }).observe(fig);
+  });
+</script>

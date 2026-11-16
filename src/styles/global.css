@@ -165,7 +165,7 @@ b, strong { font-weight: 600; }
 .case-hero__media {
   position: relative; overflow: hidden;
   border-radius: var(--radius-l);
-  aspect-ratio: 1328 / 520;
+  aspect-ratio: 1328 / 440; /* one cover ratio for every case study */
   background: var(--surface-2);
 }
 .case-hero__media > img { width: 100%; height: 100%; object-fit: cover; }
@@ -209,7 +209,7 @@ b, strong { font-weight: 600; }
   .case-hero__intro, .split, .split--media-first { grid-template-columns: 1fr; }
   .split--media-first .split__media { order: 2; }
   .results__grid { grid-template-columns: 1fr; }
-  .case-hero__media { aspect-ratio: 4 / 3; }
+  .case-hero__media { aspect-ratio: 16 / 9; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,7 +273,7 @@ html.is-paused *, html.is-paused *::before, html.is-paused *::after { animation-
 .roll--send:hover { background: var(--orange); }
 
 /* Alé: the hero holds the interactive timeline instead of a picture */
-.case-hero__media:has(.atl) { aspect-ratio: auto; height: clamp(440px, 38vw, 540px); }
+.case-hero__media:has(.atl) { min-height: 400px; }
 @media (max-width: 760px) { .case-hero__media:has(.atl) { height: 560px; } }
 
 /* iPhone 15 Pro mockup (frame: img/iphone-15-pro.webp, transparent screen): Alé, private cases, website cases.

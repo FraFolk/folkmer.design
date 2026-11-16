@@ -35,7 +35,7 @@ const tools = [
           <span class="call__initials">FF</span>
           <span class="call__controls">
             <span class="call__btn" aria-hidden="true"><img src={url('/img/mic-slash.svg')} alt="" /></span>
-            <button type="button" class="call__btn call__btn--cam" data-frames-toggle aria-pressed="false" aria-label="Turn on the camera"><span class="cam-off"><Icon name="video-camera-slash" size={18} /></span><span class="cam-on"><Icon name="video-camera" size={18} /></span></button>
+            <button type="button" class="call__btn call__btn--cam" data-frames-toggle aria-pressed="true" aria-label="Turn off the camera"><span class="cam-off"><Icon name="video-camera-slash" size={18} /></span><span class="cam-on"><Icon name="video-camera" size={18} /></span></button>
           </span>
         </div>
       </div>
@@ -221,7 +221,8 @@ const tools = [
   @media (max-width: 900px) {
     .intro, .outdoor { grid-template-columns: 1fr; }
     .outdoor .stack { order: 2; }
-    .outdoor, .outdoor.outdoor--flip { gap: 16px; grid-template-columns: 1fr; }
+    .outdoor, .outdoor.outdoor--flip { gap: 8px; grid-template-columns: 1fr; }
+    .beyond { gap: 24px; }
     .beyond__q { margin-bottom: 8px; }
     .jobs__list { padding: 0; }
     .job { grid-template-columns: 1fr; gap: 4px; }
@@ -232,7 +233,7 @@ const tools = [
     .skills__grid::-webkit-scrollbar { display: none; }
     .skill { flex: 0 0 82%; scroll-snap-align: center; }
     .tools li { font-size: var(--fs-small); padding: 8px 12px; }
-    .stack { margin: 30% 4% 34%; }
+    .stack { margin: 12% 4% 14%; }
     .stack__p { width: 46%; left: 27%; }
   }
 </style>
@@ -253,6 +254,7 @@ const tools = [
     toggle.addEventListener('click', () => (call.classList.contains('is-live') ? off() : on()));
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { call.classList.add('is-shown'); io.disconnect(); } }, { threshold: 0.4 });
     io.observe(call);
+    on(); // camera on by default; the button turns it off
   }
   // Photo stacks fan out when they enter the screen (handled by the global .reveal → .is-in)
 </script>

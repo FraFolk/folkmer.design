@@ -1,7 +1,7 @@
 ---
 // Private part of a case study. The real content is NOT in this page: it lives on the Worker
 // and arrives only with a valid personal code (see worker/src/access.js).
-// What you see while locked: a pre-blurred preview image fading to white, a lock, the code field
+// What you see while locked: a blurred stand-in for the first section (no real content) fading to white, a lock, the code field
 // and "Request access", which opens a form in the footer style.
 import Icon from './Icon.astro';
 import { url } from '../lib/url.js';
@@ -11,7 +11,13 @@ const { slug, title, preview } = Astro.props;
 ---
 <section class="pc" data-pc data-slug={slug} data-title={title} aria-labelledby={`pc-${slug}`}>
   <div class="pc__locked" data-pc-locked>
-    <img class="pc__preview" src={url(preview)} alt="" loading="lazy" />
+    <!-- a stand-in for the first section, blurred: it shows the shape of the case, none of its content -->
+    <div class="pc__teaser" aria-hidden="true">
+      <p class="eyebrow">The problem</p>
+      <p class="h2">Where it all started, and why it mattered</p>
+      <p>Here the case opens with the context: who the people are, how they worked before, and what was slowing them down every single day. Then what the client asked for, and what we found out along the way.</p>
+      <p>After that come the flows, the screens and the decisions behind them, with the numbers that are ready to share.</p>
+    </div>
     <div class="pc__gate">
       <span class="pc__lock" aria-hidden="true"><Icon name="lock-closed" size={28} /></span>
       <h2 id={`pc-${slug}`} class="h3">The full case is private</h2>
@@ -34,7 +40,7 @@ const { slug, title, preview } = Astro.props;
   .pc { position: relative; }
   .pc [hidden] { display: none !important; }
   .pc__locked { position: relative; border-radius: var(--radius-card); overflow: hidden; min-height: 520px; display: grid; place-items: center; }
-  .pc__preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .pc__teaser { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 16px; max-width: 760px; padding: 24px 0; filter: blur(6px); user-select: none; pointer-events: none; }
   /* the preview fades from 0% to 100% white */
   .pc__locked::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(252,252,250,0) 0%, var(--bg) 70%); }
   .pc__gate { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; max-width: 440px; padding: 120px 24px 48px; }
@@ -54,6 +60,12 @@ const { slug, title, preview } = Astro.props;
   /* text and image side by side */
   .pc__content :global(.pc-split) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .pc__content :global(.pc-split > img) { max-width: none; }
+  /* text left, screens right (below on small screens): the mockups bring their own shadow */
+  .pc__content :global(.pc-split--text) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  /* an image as wide as the content, under the text */
+  .pc__content :global(img.pc-wide) { max-width: none; }
+  /* images that bring their own shape (mockups, flows): no radius, no border, no background */
+  .pc__content :global(img.pc-plain.pc-plain) { border-radius: 0; border: 0; box-shadow: none; background: none; }
   .pc__content :global(.pc-section.pc-section--wide) { max-width: none; }
   .pc__content :global(.pc-section--wide > p) { max-width: 760px; }
   /* role phases: 3 cards, the last one in the palette's dark green */
