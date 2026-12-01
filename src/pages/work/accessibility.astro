@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CaseIntro from '../../components/CaseIntro.astro';
+import CoverVideo from '../../components/CoverVideo.astro';
 import { url } from '../../lib/url.js';
 
 // TODO(Francesca): Sky timeline and team; replace the .visual-slot with a before/after visual.
@@ -19,7 +20,23 @@ const steps = [
       title="Accessibility that sticks"
       facts={[['Projects', 'Sky (Sep 2025 - Now), Crédit Agricole (2025 - Now)'], ['Role', 'Accessibility lead & UX/UI Designer'], ['Standards', 'WCAG 2.2, UNI EN 301 549']]}
     >
-      <Fragment slot="media"><img src={url('/img/a11y-cover.svg')} alt="An illustration of accessibility in Sky colours: a Tab key, braille dots, a crossed-out eye, an ear, a screen reader, a microphone, text sizes and a cursor clicking HERE." width="1328" height="520" /></Fragment>
+      <Fragment slot="media"><CoverVideo
+        id="a11y-video"
+        wide="/video/a11y-cover-wide.mp4" tall="/video/a11y-cover-tall.mp4"
+        posterWide="/video/a11y-cover-wide.webp" posterTall="/video/a11y-cover-tall.webp"
+        label="A 30-second animation about accessibility: an orange dot hops across the words. The transcript has all the on-screen text."
+        transcript={[
+          '1 in 6 of us live with a disability.',
+          'I design for tired eyes, shaky hands, busy minds, quiet ears.',
+          'A method for every client.',
+          'Fix it once. Fixed everywhere.',
+          'Find it. Rank it. Fix it.',
+          '2,000+ barriers removed.',
+          '85% of accessibility criteria met. Measured, not promised.',
+          '1 in 6 people are waiting. Is your product ready?',
+          'Sound: music only, no voice. Music by Tohid Golkar, used with permission.',
+        ]}
+      /></Fragment>
       <p>Two projects, two approaches. At Sky I audited and fixed seven live touchpoints, and we measured it: compliance went from <b>50% to 85%</b>, with <b>two touchpoints at 100%</b>. At Crédit Agricole, 300+ defects kept coming back, so the approach changed: accessibility now goes <b>into the design</b>, before a line of code.</p>
     </CaseIntro>
 

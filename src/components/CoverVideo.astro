@@ -1,0 +1,115 @@
+---
+// Case study cover as a video: horizontal on desktop, vertical on mobile.
+// Starts muted (sound button to turn it on), plays once when it comes into view, never autoplays with reduced motion
+// or when the header Pause is on. Play/pause button and a transcript of the on-screen text.
+import Icon from './Icon.astro';
+import { url } from '../lib/url.js';
+
+const { wide, tall, posterWide, posterTall, label, transcript = [], id = 'cover-video' } = Astro.props;
+---
+<figure class="cover-video" data-cover-video data-poster-wide={url(posterWide)} data-poster-tall={url(posterTall)}>
+  <video class="cover-video__v" muted playsinline preload="metadata" poster={url(posterWide)} aria-label={label} aria-describedby={`${id}-tr`}>
+    <source src={url(tall)} type="video/mp4" media="(max-width: 760px)" />
+    <source src={url(wide)} type="video/mp4" />
+  </video>
+  <div class="cover-video__tr" id={`${id}-tr`} hidden>
+    <p class="cover-video__tr-title">On-screen text</p>
+    {transcript.map((line) => <p>{line}</p>)}
+  </div>
+  <div class="cover-video__bar">
+    <button type="button" class="cover-video__btn" data-play aria-label="Play video">
+      <span data-icon="play"><Icon name="play" /></span>
+      <span data-icon="pause" hidden><Icon name="pause" /></span>
+      <span data-icon="replay" hidden><Icon name="arrow-path" /></span>
+    </button>
+    <button type="button" class="cover-video__btn" data-sound aria-pressed="false" aria-label="Sound">
+      <span data-snd="off"><Icon name="speaker-x-mark" /></span>
+      <span data-snd="on" hidden><Icon name="speaker-wave" /></span>
+    </button>
+    <button type="button" class="cover-video__btn cover-video__btn--text" data-tr aria-expanded="false" aria-controls={`${id}-tr`}>
+      <Icon name="document-text" /><span data-tr-label>Transcript</span>
+    </button>
+  </div>
+</figure>
+
+<style>
+  .cover-video { position: absolute; inset: 0; margin: 0; background: var(--bg); }
+  .cover-video__v { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover-video__bar { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 2; }
+  .cover-video__btn {
+    height: 48px; min-width: 48px; padding: 0 14px; border: 1.5px solid var(--night-edge); border-radius: var(--radius-pill);
+    background: var(--night); color: var(--white); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; transition: background-color var(--dur-fast);
+  }
+  .cover-video__btn:hover { background: var(--btn-hover); }
+  /* icons centred on the glyph: no inline baseline gap under the svg */
+  .cover-video__btn > span:not([hidden]) { display: flex; }
+  .cover-video__btn:not(.cover-video__btn--text) { width: 48px; padding: 0; }
+  .cover-video__btn :global(svg) { display: block; }
+  .cover-video__btn--text { padding: 0 18px 0 14px; }
+  .cover-video__tr {
+    position: absolute; inset: 0; z-index: 1; overflow: auto;
+    background: var(--night); color: var(--on-night);
+    padding: var(--space-inset) var(--space-inset) 96px;
+    font-size: var(--fs-body); line-height: 1.5;
+  }
+  .cover-video__tr p + p { margin-top: 8px; }
+  .cover-video__tr-title { font-size: var(--fs-caption); color: var(--night-soft); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin-bottom: 16px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cover-video]').forEach((fig) => {
+    const v = fig.querySelector('video')!;
+    const btn = fig.querySelector<HTMLButtonElement>('[data-play]')!;
+    const trBtn = fig.querySelector<HTMLButtonElement>('[data-tr]')!;
+    const tr = fig.querySelector<HTMLElement>('.cover-video__tr')!;
+    const mobile = window.matchMedia('(max-width: 760px)');
+    if (mobile.matches && fig.dataset.posterTall) v.poster = fig.dataset.posterTall;
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const paused = () => document.documentElement.classList.contains('is-paused');
+    let userStopped = still || paused();
+
+    const icons = (name: string) =>
+      fig.querySelectorAll<HTMLElement>('[data-icon]').forEach((i) => (i.hidden = i.dataset.icon !== name));
+    const sync = () => {
+      if (v.ended) { icons('replay'); btn.setAttribute('aria-label', 'Play the video again'); }
+      else if (v.paused) { icons('play'); btn.setAttribute('aria-label', 'Play video'); }
+      else { icons('pause'); btn.setAttribute('aria-label', 'Pause video'); }
+    };
+    ['play', 'pause', 'ended', 'seeked'].forEach((e) => v.addEventListener(e, sync));
+
+    btn.addEventListener('click', () => {
+      if (v.paused || v.ended) { userStopped = false; v.play(); }
+      else { userStopped = true; v.pause(); }
+    });
+
+    // Sound on / off. Turning it on also plays the video if it was stopped.
+    const sndBtn = fig.querySelector<HTMLButtonElement>('[data-sound]')!;
+    sndBtn.addEventListener('click', () => {
+      v.muted = !v.muted;
+      sndBtn.setAttribute('aria-pressed', String(!v.muted));
+      fig.querySelectorAll<HTMLElement>('[data-snd]').forEach((i) => (i.hidden = (i.dataset.snd === 'on') === v.muted));
+      if (!v.muted && (v.paused || v.ended) && tr.hidden) { userStopped = false; v.play(); }
+    });
+
+    trBtn.addEventListener('click', () => {
+      const open = tr.hidden;
+      tr.hidden = !open;
+      trBtn.setAttribute('aria-expanded', String(open));
+      fig.querySelector('[data-tr-label]')!.textContent = open ? 'Hide transcript' : 'Transcript';
+      if (open && !v.paused) { userStopped = true; v.pause(); }
+    });
+
+    // Plays once when it comes into view; pauses when it leaves.
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !userStopped && !v.ended && tr.hidden) v.play().catch(() => {});
+      else if (!e.isIntersecting && !v.paused) v.pause();
+    }, { threshold: 0.5 }).observe(fig);
+
+    // The header Pause button stops the video too.
+    new MutationObserver(() => {
+      if (paused() && !v.paused) { userStopped = true; v.pause(); }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  });
+</script>
