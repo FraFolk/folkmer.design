@@ -33,3 +33,11 @@ CREATE TABLE IF NOT EXISTS access_fails (
 -- fast counts for the unlock limits
 CREATE INDEX IF NOT EXISTS access_fails_time ON access_fails (created_at);
 CREATE INDEX IF NOT EXISTS access_fails_ip ON access_fails (ip_hash, created_at);
+-- Half-built page: one vote per project, per visitor, per day
+CREATE TABLE IF NOT EXISTS votes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT DEFAULT (datetime('now')),
+  project TEXT NOT NULL,
+  ip_hash TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS votes_once_a_day ON votes (project, ip_hash);

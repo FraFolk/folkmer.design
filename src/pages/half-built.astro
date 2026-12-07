@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Things I started and haven't finished. Slugs must match VOTE_PROJECTS in worker/src/index.js.
+// DRAFT texts: Francesca checks them before publishing.
+const projects = [
+  { slug: 'one-percent-better', title: '1% Better', text: 'An app to get 1% better every day. One small habit at a time, with honest check-ins instead of streaks that make you feel guilty.' },
+  { slug: 'german', title: 'Learning German', text: 'Ich lerne Deutsch. Slowly. For now the grammar is winning, but I keep showing up.' },
+  { slug: 'peggy-book', title: 'A book about Peggy', text: '[da completare]' },
+  { slug: 'teddy-bear', title: 'A crochet teddy bear for Tommy', text: 'My nephew Tommy needs a teddy bear, and I want it to be one I made. Yarn bought, pattern chosen.' },
+  { slug: 'accessible-pdf', title: 'Accessible PDFs, with AI', text: 'A tool to make PDFs readable with a screen reader, without hours of manual fixing. Started after hours, then parked.' },
+];
+---
+<Base title="Half-built. Don't let me quit. · Francesca Folkmer"
+  description="Projects Francesca Folkmer started and hasn't finished yet. Vote for the one you want to see move forward.">
+  <article class="container half">
+    <header class="half__head">
+      <h1 class="h1">Half-built. <span class="half__quit">Don&rsquo;t let me quit.</span></h1>
+      <p class="lead">Things I started and haven&rsquo;t finished yet. Vote for the one you want to see move: I&rsquo;ll give it one more hour.</p>
+    </header>
+
+    <ul class="half__list" data-votes>
+      {projects.map((p) => (
+        <li class="half__item">
+          <span class="half__dot" aria-hidden="true"></span>
+          <div class="half__body">
+            <h2 class="half__title" id={`p-${p.slug}`}>{p.title}</h2>
+            <p>{p.text}</p>
+          </div>
+          <div class="half__vote">
+            <button type="button" class="half__btn" data-project={p.slug} aria-describedby={`p-${p.slug} n-${p.slug}`}>Vote for one more hour</button>
+            <span class="half__count" id={`n-${p.slug}`} data-count={p.slug}></span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="half__status" role="status" data-vote-status></p>
+  </article>
+</Base>
+
+<style>
+  .half { padding-bottom: var(--space-section); }
+  .half__head { max-width: 40ch; display: flex; flex-direction: column; gap: 16px; padding-top: clamp(40px, 5vw, 90px); margin-bottom: 48px; }
+  .half__quit { display: block; color: var(--orange-text); }
+  .half__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; max-width: 880px; }
+  .half__item {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center;
+    padding: 24px 28px; background: var(--surface); border-radius: var(--radius-l);
+  }
+  /* the recurring dot: half full, like the projects */
+  .half__dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--sage-text); background: linear-gradient(to top, var(--sage-text) 50%, transparent 50%); }
+  .half__body { display: flex; flex-direction: column; gap: 4px; }
+  .half__title { font-size: var(--fs-h4); font-weight: 500; }
+  .half__body p { color: var(--ink-2); max-width: 56ch; }
+  .half__vote { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .half__btn {
+    height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-pill);
+    background: var(--night); color: var(--white); font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer;
+    white-space: nowrap; transition: background-color var(--dur-fast);
+  }
+  .half__btn:hover { background: var(--ink-2); }
+  .half__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .half__btn[aria-pressed='true'] { background: var(--sage-text); }
+  .half__count { font-size: var(--fs-caption); color: var(--ink-2); min-height: 1.2em; }
+  .half__status { margin-top: 24px; color: var(--ink-2); font-size: var(--fs-small); min-height: 1.4em; }
+
+  @media (max-width: 760px) {
+    .half__item { grid-template-columns: auto 1fr; padding: 20px; }
+    .half__dot { align-self: start; margin-top: 4px; }
+    .half__vote { grid-column: 2; align-items: flex-start; }
+  }
+</style>
+
+<script>
+  import { API } from '../lib/access.js';
+  const list = document.querySelector('[data-votes]');
+  const status = document.querySelector('[data-vote-status]');
+  const say = (n) => (n === 1 ? '1 vote' : `${n} votes`);
+  const voted = (slug) => { try { return localStorage.getItem(`vote:${slug}`) === new Date().toISOString().slice(0, 10); } catch { return false; } };
+
+  list?.querySelectorAll('[data-project]').forEach((b) => {
+    if (voted(b.dataset.project)) { b.setAttribute('aria-pressed', 'true'); b.textContent = 'Voted, thank you'; }
+  });
+
+  fetch(`${API}/votes`).then((r) => r.json()).then((counts) => {
+    list?.querySelectorAll('[data-count]').forEach((el) => { el.textContent = say(counts[el.dataset.count] || 0); });
+  }).catch(() => {});
+
+  list?.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-project]');
+    if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    const slug = b.dataset.project;
+    b.disabled = true;
+    try {
+      const res = await fetch(`${API}/votes`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project: slug }) });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      list.querySelector(`[data-count="${slug}"]`).textContent = say(data.votes);
+      b.setAttribute('aria-pressed', 'true'); b.textContent = 'Voted, thank you';
+      try { localStorage.setItem(`vote:${slug}`, new Date().toISOString().slice(0, 10)); } catch {}
+      status.textContent = data.counted ? 'Vote counted. One more hour for this one.' : 'You already voted for this one today. Come back tomorrow.';
+    } catch {
+      status.textContent = 'Your vote didn’t go through. Try again in a minute.';
+    } finally { b.disabled = false; }
+  });
+</script>

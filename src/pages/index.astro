@@ -17,7 +17,7 @@ import { existsSync } from 'node:fs';
 const TRE_STORIE = '/work/tre-storie/';
 
 // Clients I have worked with. Logos go in public/img/brands/<slug>.svg (or .webp); without a file only the name shows.
-const brands = ['Aon', 'Crédit Agricole', 'Intesa Sanpaolo', 'Arcaplanet', 'Bancomat', 'Nexi', 'Poste Italiane', 'Sky', 'Telepass Pay X'].map((name) => {
+const brands = ['Aon', 'Crédit Agricole', 'Intesa Sanpaolo', 'Arcaplanet', 'Bancomat', 'Nexi', 'Poste Italiane', 'Sky', 'Telepass Pay X', 'Bracco'].map((name) => {
   const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
   const file = ['svg', 'webp', 'png'].map((x) => `/img/brands/${slug}.${x}`).find((f) => existsSync(`public${f}`));
   return { name, logo: file };
@@ -34,9 +34,8 @@ const quotes = [
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero__intro">
       <div class="hero__text">
-        <h1 id="hero-title" class="hero__title">Product Designer</h1>
-        <p class="hero__sub">Accessibility &amp; AI · Co-founder of <a href={url('/ale/')}>Alé</a></p>
-        <p class="hero__body">I turn complex services into simple, accessible products. With a soft spot for AI and a hard rule on contrast.</p>
+        <h1 id="hero-title" class="hero__title"><span class="hero__line"><span class="nowrap">I make the</span> <span class="nowrap">head-scratching</span></span> <span class="hero__line nowrap">stuff simple.</span></h1>
+        <p class="hero__body">Hi, I'm Francesca, a product designer. I shape the strategy, design the product and use AI to code the prototype, accessible from day one. <span class="nowrap">Co-founder</span> of <a href={url('/ale/')}>Alé</a>.</p>
       </div>
       <div class="hero__actions">
         <a class="roll" href="#work" data-dir="down">
@@ -204,9 +203,11 @@ const quotes = [
   .hero__intro { display: flex; flex-direction: column; gap: 32px; }
   .hero__text { display: flex; flex-direction: column; gap: 8px; }
   .hero__title { font-size: var(--fs-h1); font-weight: 500; }
-  .hero__sub { font-size: var(--fs-body); margin-top: -8px; }
-  .hero__body { max-width: 60ch; }
-  .hero__sub a { text-underline-offset: 3px; }
+  /* title breaks: "I make the head-scratching / stuff simple." and, on phones, "I make the / head-scratching / stuff simple." */
+  .hero__line { display: block; }
+  .hero .nowrap { white-space: nowrap; }
+  .hero__body { margin-top: 8px; max-width: 52ch; font-size: var(--fs-lead); }
+  .hero__body a { text-underline-offset: 3px; }
   .section-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 32px; }
   .section-head__sub { color: var(--ink-2); max-width: 60ch; margin-top: 4px; }
   .lab-section { overflow-x: clip; }
@@ -300,6 +301,9 @@ const quotes = [
   /* the block sits in the page like any other section, and stops under the header when it reaches it */
   #work.is-pinned .work-pin { position: sticky; top: 104px; }
   #work.is-pinned .cases { display: block; position: relative; height: var(--stack-h); }
+  /* tablet and mobile: title and lead scroll away, only the cards stick (under the header) */
+  #work.is-cards .work-pin { position: static; min-height: var(--pin-h); justify-content: flex-start; }
+  #work.is-cards .cases { position: sticky; top: var(--stick, 88px); }
   #work.is-pinned .cases .secret-case { position: absolute; left: 0; right: 0; top: 0; margin: 0; transform: translateY(var(--y, 0px)) scale(var(--s, 1)); transform-origin: 50% 0; will-change: transform; }
   #work.is-pinned .cases .secret-case::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #121614; opacity: var(--dim, 0); pointer-events: none; z-index: 3; }
   .secret-case { margin-top: 12px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--surface); color: var(--ink); border-radius: var(--radius-card); overflow: hidden; text-decoration: none; min-height: 344px; text-align: left; align-items: center; }
@@ -457,29 +461,46 @@ const quotes = [
   if (work && pin && stack.length > 1) {
     const STEP = 20;                 // each card lands this much lower than the one before
     const big = matchMedia('(min-width: 901px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let mode = '', startY = 0;
     let travel = 0, ticking = false;
     const layout = () => {
-      work.classList.remove('is-pinned');
-      work.style.height = '';
+      work.classList.remove('is-pinned', 'is-cards');
+      work.style.height = ''; pin.style.removeProperty('--pin-h'); casesBox.style.removeProperty('--stick');
       stack.forEach((c) => c.removeAttribute('style'));
-      // pin only when the whole block (title, lead, one card) fits under the header
+      mode = '';
+      if (!motion.matches) return;
+      // desktop: the whole block (title, lead, one card) is pinned when it fits under the header;
+      // otherwise (tablet, mobile) only the cards stick, and the title and lead scroll away
       const fits = big.matches && 104 + pin.offsetHeight - (stack.length - 1) * stack[0].offsetHeight <= innerHeight - 16;
-      if (!fits) return;
+      mode = fits ? 'all' : 'cards';
       work.classList.add('is-pinned');
+      if (mode === 'cards') work.classList.add('is-cards');
       const h = Math.max(...stack.map((c) => c.offsetHeight));
       stack.forEach((c) => (c.style.minHeight = h + 'px'));
-      casesBox.style.setProperty('--stack-h', h + STEP * (stack.length - 1) + 'px');
+      const stackH = h + STEP * (stack.length - 1);
+      casesBox.style.setProperty('--stack-h', stackH + 'px');
       travel = innerHeight * 0.7;    // scroll needed to bring one card in
-      // the stage is one screen tall; the section adds the scroll for the cards, plus a short pause at the end
-      // the section is as tall as its content, plus the scroll that brings the cards in and a short pause at the end
-      work.style.height = pin.offsetHeight + travel * (stack.length - 1) + innerHeight * 0.15 + 'px';
+      if (mode === 'all') {
+        // the section is as tall as its content, plus the scroll that brings the cards in and a short pause at the end
+        work.style.height = pin.offsetHeight + travel * (stack.length - 1) + innerHeight * 0.15 + 'px';
+      } else {
+        // under the header if the stack fits there, else it sticks by its bottom so the button is always seen
+        const hdr = document.querySelector('.site-header')?.offsetHeight || 80;
+        const stick = Math.min(hdr + 8, innerHeight - stackH - 16);
+        casesBox.style.setProperty('--stick', stick + 'px');
+        const pad = travel * (stack.length - 1) + innerHeight * 0.15;
+        pin.style.setProperty('--pin-h', pin.offsetHeight + pad + 'px');
+        startY = casesBox.getBoundingClientRect().top + scrollY - stick;
+      }
       frame();
     };
     const frame = () => {
       ticking = false;
       if (!work.classList.contains('is-pinned')) return;
-      const done = Math.min(Math.max(-work.getBoundingClientRect().top / travel, 0), stack.length - 1);
-      const off = innerHeight - casesBox.getBoundingClientRect().top; // from its slot to below the screen
+      const raw = mode === 'cards' ? (scrollY - startY) / travel : -work.getBoundingClientRect().top / travel;
+      const done = Math.min(Math.max(raw, 0), stack.length - 1);
+      const off = innerHeight + 24 - casesBox.getBoundingClientRect().top; // from its slot to just below the screen
       stack.forEach((c, i) => {
         const inP = i === 0 ? 1 : Math.min(Math.max(done - (i - 1), 0), 1); // 0 below the screen, 1 landed
         const ease = 1 - Math.pow(1 - inP, 3);
@@ -493,8 +514,11 @@ const quotes = [
     };
     layout();
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-    addEventListener('resize', layout, { passive: true });
+    // on phones the address bar changes the height while scrolling: lay out again only when the width changes
+    let lastW = innerWidth;
+    addEventListener('resize', () => { if (mode === 'cards' && innerWidth === lastW) return; lastW = innerWidth; layout(); }, { passive: true });
     big.addEventListener('change', layout);
+    motion.addEventListener('change', layout);
     document.fonts?.ready.then(layout);
   }
 

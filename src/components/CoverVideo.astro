@@ -22,10 +22,15 @@ const { wide, tall, posterWide, posterTall, label, transcript = [], id = 'cover-
       <span data-icon="pause" hidden><Icon name="pause" /></span>
       <span data-icon="replay" hidden><Icon name="arrow-path" /></span>
     </button>
-    <button type="button" class="cover-video__btn" data-sound aria-pressed="false" aria-label="Sound">
-      <span data-snd="off"><Icon name="speaker-x-mark" /></span>
-      <span data-snd="on" hidden><Icon name="speaker-wave" /></span>
-    </button>
+    <div class="cover-video__vol">
+      <button type="button" class="cover-video__btn" data-sound aria-label="Unmute">
+        <span data-snd="off"><Icon name="speaker-x-mark" /></span>
+        <span data-snd="on" hidden><Icon name="speaker-wave" /></span>
+      </button>
+      <input type="range" class="cover-video__range" data-volume min="0" max="1" step="0.05" value="0" aria-label="Volume" aria-valuetext="0%" />
+    </div>
+    <span class="cover-video__time"><span data-now>0:00</span> / <span data-dur>0:00</span></span>
+    <span class="cover-video__gap"></span>
     <button type="button" class="cover-video__btn cover-video__btn--text" data-tr aria-expanded="false" aria-controls={`${id}-tr`}>
       <Icon name="document-text" /><span data-tr-label>Transcript</span>
     </button>
@@ -35,18 +40,36 @@ const { wide, tall, posterWide, posterTall, label, transcript = [], id = 'cover-
 <style>
   .cover-video { position: absolute; inset: 0; margin: 0; background: var(--bg); }
   .cover-video__v { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cover-video__bar { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 2; }
+  /* controls like YouTube: play, volume, time on the left; transcript on the right */
+  .cover-video__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 4px; padding: 32px 12px 8px; background: linear-gradient(to top, rgba(8,8,8,.7), transparent); color: var(--white); }
+  /* like YouTube, the bar shows on hover, on keyboard focus or when the video is stopped; always on touch screens */
+  .cover-video__bar { opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
+  .cover-video:hover .cover-video__bar, .cover-video:focus-within .cover-video__bar, .cover-video.is-stopped .cover-video__bar { opacity: 1; }
+  @media (hover: none) { .cover-video__bar { opacity: 1; } }
+  .cover-video__gap { flex: 1; }
+  .cover-video__vol { display: flex; align-items: center; }
+  .cover-video__range { width: 0; opacity: 0; margin: 0; accent-color: var(--white); cursor: pointer; transition: width var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+  .cover-video__vol:hover .cover-video__range, .cover-video__vol:focus-within .cover-video__range { width: 72px; opacity: 1; margin: 0 8px 0 2px; }
+  @media (hover: none) { .cover-video__range { display: none; } }
+  .cover-video__time { padding: 0 8px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
   .cover-video__btn {
-    height: 48px; min-width: 48px; padding: 0 14px; border: 1.5px solid var(--night-edge); border-radius: var(--radius-pill);
-    background: var(--night); color: var(--white); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; transition: background-color var(--dur-fast);
+    height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-pill);
+    background: transparent; color: var(--white); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background-color var(--dur-fast);
   }
-  .cover-video__btn:hover { background: var(--btn-hover); }
+  .cover-video__btn:hover { background: rgba(255,255,255,.16); }
+  .cover-video__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   /* icons centred on the glyph: no inline baseline gap under the svg */
   .cover-video__btn > span:not([hidden]) { display: flex; }
-  .cover-video__btn:not(.cover-video__btn--text) { width: 48px; padding: 0; }
-  .cover-video__btn :global(svg) { display: block; }
-  .cover-video__btn--text { padding: 0 18px 0 14px; }
+  .cover-video__btn:not(.cover-video__btn--text) { width: 44px; padding: 0; }
+  .cover-video__btn :global(svg) { display: block; flex-shrink: 0; }
+  .cover-video__btn--text { padding: 0 12px; }
+  @media (max-width: 480px) {
+    .cover-video__bar { gap: 0; padding: 32px 8px 6px; }
+    .cover-video__btn:not(.cover-video__btn--text) { width: 40px; min-width: 40px; height: 40px; }
+    .cover-video__btn--text { padding: 0 6px; gap: 4px; height: 40px; }
+    .cover-video__time { padding: 0 4px; }
+  }
   .cover-video__tr {
     position: absolute; inset: 0; z-index: 1; overflow: auto;
     background: var(--night); color: var(--on-night);
@@ -73,11 +96,13 @@ const { wide, tall, posterWide, posterTall, label, transcript = [], id = 'cover-
     const icons = (name: string) =>
       fig.querySelectorAll<HTMLElement>('[data-icon]').forEach((i) => (i.hidden = i.dataset.icon !== name));
     const sync = () => {
+      fig.classList.toggle('is-stopped', v.paused || v.ended);
       if (v.ended) { icons('replay'); btn.setAttribute('aria-label', 'Play the video again'); }
       else if (v.paused) { icons('play'); btn.setAttribute('aria-label', 'Play video'); }
       else { icons('pause'); btn.setAttribute('aria-label', 'Pause video'); }
     };
     ['play', 'pause', 'ended', 'seeked'].forEach((e) => v.addEventListener(e, sync));
+    sync();
 
     btn.addEventListener('click', () => {
       if (v.paused || v.ended) { userStopped = false; v.play(); }
@@ -86,12 +111,29 @@ const { wide, tall, posterWide, posterTall, label, transcript = [], id = 'cover-
 
     // Sound on / off. Turning it on also plays the video if it was stopped.
     const sndBtn = fig.querySelector<HTMLButtonElement>('[data-sound]')!;
+    const vol = fig.querySelector<HTMLInputElement>('[data-volume]')!;
+    const syncSound = () => {
+      const off = v.muted || v.volume === 0;
+      sndBtn.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+      fig.querySelectorAll<HTMLElement>('[data-snd]').forEach((i) => (i.hidden = i.dataset.snd !== (off ? 'off' : 'on')));
+      vol.value = String(off ? 0 : v.volume);
+      vol.setAttribute('aria-valuetext', Math.round((off ? 0 : v.volume) * 100) + '%');
+    };
+    v.addEventListener('volumechange', syncSound);
+    const soundOn = () => { if (!v.muted && (v.paused || v.ended) && tr.hidden) { userStopped = false; v.play(); } };
     sndBtn.addEventListener('click', () => {
+      if (v.volume === 0) v.volume = 1;
       v.muted = !v.muted;
-      sndBtn.setAttribute('aria-pressed', String(!v.muted));
-      fig.querySelectorAll<HTMLElement>('[data-snd]').forEach((i) => (i.hidden = (i.dataset.snd === 'on') === v.muted));
-      if (!v.muted && (v.paused || v.ended) && tr.hidden) { userStopped = false; v.play(); }
+      soundOn();
     });
+    vol.addEventListener('input', () => { v.volume = +vol.value; v.muted = +vol.value === 0; soundOn(); });
+
+    // Time: elapsed / total, like YouTube.
+    const mmss = (t: number) => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const now = fig.querySelector<HTMLElement>('[data-now]')!, dur = fig.querySelector<HTMLElement>('[data-dur]')!;
+    v.addEventListener('timeupdate', () => (now.textContent = mmss(v.currentTime)));
+    const setDur = () => (dur.textContent = mmss(v.duration));
+    v.addEventListener('loadedmetadata', setDur); if (v.readyState) setDur();
 
     trBtn.addEventListener('click', () => {
       const open = tr.hidden;

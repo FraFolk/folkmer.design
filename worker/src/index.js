@@ -3,6 +3,8 @@ import { requestAccess, unlock, asset, setDays } from "./access.js";
 // Visitors' wall for folkmerdesign.com: stores drawing strokes in D1.
 // Visitors can add strokes and undo/erase only their own (each stroke has a private key kept in their browser).
 // Francesca removes strokes from the Cloudflare dashboard (D1 > folkmer-wall > strokes).
+// projects on the Half-built page (same slugs as src/pages/half-built.astro)
+const VOTE_PROJECTS = ['one-percent-better', 'german', 'peggy-book', 'teddy-bear', 'accessible-pdf'];
 const ORIGINS = ['https://folkmerdesign.com', 'https://www.folkmerdesign.com', 'http://folkmerdesign.com', 'http://localhost:4321'];
 const MAX_POINTS = 2000, MAX_PER_DAY = 200;
 const clean = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, n);
@@ -78,6 +80,23 @@ export default {
       if (key.length < 16) return json(req, { error: 'key' }, 403);
       const r = await env.DB.prepare('DELETE FROM strokes WHERE id = ? AND key_hash = ?').bind(Number(del[1]), await hash(key)).run();
       return json(req, { deleted: r.meta.changes });
+    }
+    // Half-built page: vote counts (GET) and one vote per project per visitor per day (POST)
+    if (url.pathname === '/votes') {
+      if (req.method === 'GET') {
+        const { results } = await env.DB.prepare('SELECT project, COUNT(*) AS n FROM votes GROUP BY project').all();
+        return json(req, Object.fromEntries(results.map((r) => [r.project, r.n])));
+      }
+      if (req.method === 'POST') {
+        if (!ORIGINS.includes(req.headers.get('Origin'))) return json(req, { error: 'origin' }, 403);
+        let b; try { b = await req.json(); } catch { return json(req, { error: 'bad json' }, 400); }
+        if (!VOTE_PROJECTS.includes(b.project)) return json(req, { error: 'project' }, 400);
+        const ip = await helpers.ipHash(req, 'vote');
+        const r = await env.DB.prepare('INSERT OR IGNORE INTO votes (project, ip_hash) VALUES (?, ?)').bind(b.project, ip).run();
+        const { results } = await env.DB.prepare('SELECT COUNT(*) AS n FROM votes WHERE project = ?').bind(b.project).all();
+        return json(req, { counted: r.meta.changes === 1, votes: results[0].n });
+      }
+      return json(req, { error: 'method' }, 405);
     }
     if (url.pathname !== '/strokes') return json(req, { error: 'not found' }, 404);
     if (req.method === 'GET') {
