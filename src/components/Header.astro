@@ -65,12 +65,12 @@ const parent = path.startsWith('/work/')
 
     <div class="site-header__side site-header__side--end">
       <button type="button" class="pause-btn" data-pause aria-pressed="false" aria-describedby="pause-tip">
-        <span class="pause-btn__icon" aria-hidden="true"><i></i><i></i></span>
+        <span class="pause-btn__icon" aria-hidden="true"><Icon name="pause" size={18} class="pause-btn__pause" /><Icon name="play" size={18} class="pause-btn__play" /></span>
         <span class="sr-only">Pause animations</span>
         <span class="pause-btn__tip" id="pause-tip" role="tooltip">Pause all repeating animations</span>
       </button>
       <a class="roll roll--ghost roll--small" href={url('/Francesca-Folkmer-CV.pdf')} download="Francesca Folkmer_Product Designer CV.pdf" data-dir="down">
-        <span>Download CV</span>
+        <span class="cv-label"><Icon name="arrow-down" size={18} class="cv-label__icon" /><span class="cv-label__full">Download </span>CV</span>
         <span class="roll__ball" aria-hidden="true"><Icon name="arrow-down" size={18} /></span>
       </a>
     </div>
@@ -95,16 +95,18 @@ const parent = path.startsWith('/work/')
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px;
   }
   .site-header__side--end { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
-  .pause-btn { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background-color var(--dur-fast); }
+  .pause-btn { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background-color var(--dur-fast); }
   .pause-btn:hover { background: var(--btn2-hover); }
   .pause-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .pause-btn__icon { display: flex; gap: 4px; }
-  .pause-btn__icon i { width: 4px; height: 14px; border-radius: 2px; background: currentColor; }
-  .pause-btn[aria-pressed='true'] .pause-btn__icon { gap: 0; }
-  .pause-btn[aria-pressed='true'] .pause-btn__icon i:first-child { width: 0; height: 0; border-radius: 0; background: none; border-left: 12px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
-  .pause-btn[aria-pressed='true'] .pause-btn__icon i:last-child { display: none; }
+  .pause-btn__icon { display: grid; }
+  .pause-btn__icon :global(.icon) { grid-area: 1 / 1; }
+  .pause-btn :global(.pause-btn__play), .pause-btn[aria-pressed='true'] :global(.pause-btn__pause) { display: none; }
+  .pause-btn[aria-pressed='true'] :global(.pause-btn__play) { display: block; }
   .pause-btn__tip { position: absolute; top: calc(100% + 8px); right: 0; white-space: nowrap; background: var(--night); color: var(--white); font-size: var(--fs-caption); padding: 8px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity var(--dur-fast) ease-out, transform var(--dur-fast) ease-out; }
   .pause-btn:is(:hover, :focus-visible) .pause-btn__tip { opacity: 1; transform: none; }
+  .site-header__side--end .roll { flex: none; }
+  .cv-label { display: inline-flex; align-items: center; gap: 6px; }
+  .cv-label :global(.cv-label__icon) { display: none; }
   .profile__pause { font: inherit; color: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; }
   .profile__pause:hover { text-decoration: underline; }
   .back-link {
@@ -125,6 +127,8 @@ const parent = path.startsWith('/work/')
     border: 0; border-radius: var(--radius-pill);
     font: inherit; text-align: left; cursor: pointer;
   }
+  /* desktop: avatar and name stay put, centered on the page, while the pill widens on both sides */
+  @media (min-width: 761px) { .profile__pill { padding-left: calc((100% - 300px) / 2 + 8px); } .profile__icon { margin-left: auto; } }
   .profile__avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .profile__text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
   .profile__name { font-weight: 500; font-size: var(--fs-lead); line-height: 1.2; white-space: nowrap; }
@@ -187,6 +191,20 @@ const parent = path.startsWith('/work/')
   @media (min-width: 761px) { .menu__foot { display: none; } }
   .menu__foot a { padding: 2px 0; }
 
+  /* open menu on mid-width screens: the wide pill leaves less room on the right.
+     1. Pause and CV keep their size, "Download CV" shrinks to an arrow + "CV";
+     2. if even that does not fit, both move inside the pill, as on mobile. */
+  @media (min-width: 761px) and (max-width: 1119px) {
+    .site-header__inner:has(.profile[data-open]) .cv-label :global(.cv-label__icon) { display: block; }
+    .site-header__inner:has(.profile[data-open]) .cv-label__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site-header__inner:has(.profile[data-open]) .site-header__side--end .roll { padding: 0 16px; }
+    .site-header__inner:has(.profile[data-open]) .site-header__side--end .roll__ball { display: none; }
+  }
+  @media (min-width: 761px) and (max-width: 1009px) {
+    .site-header__inner:has(.profile[data-open]) .site-header__side--end { display: none; }
+    .profile[data-open] .menu__foot { display: flex; }
+  }
+
   @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 
   @media (max-width: 760px) {
@@ -241,11 +259,12 @@ const parent = path.startsWith('/work/')
       if (e.key === 'Escape' && root.hasAttribute('data-open')) { set(false); toggle.focus(); }
     });
     document.addEventListener('click', (e) => {
-      if (!root.contains(e.target)) set(false);
+      // the Pause button sits outside the pill but must leave the menu open
+      if (!root.contains(e.target) && !e.target.closest('[data-pause]')) set(false);
     });
     root.querySelectorAll('.menu a[href^="#"], .menu__nav a').forEach((a) => a.addEventListener('click', () => set(false)));
     root.addEventListener('focusout', (e) => {
-      if (!root.contains(e.relatedTarget)) set(false);
+      if (!root.contains(e.relatedTarget) && !e.relatedTarget?.closest('[data-pause]')) set(false);
     });
   }
 </script>
