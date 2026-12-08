@@ -8,6 +8,7 @@
 // The video player is a copy of the one in tre-storie.astro, without captions (the video has music only).
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import ScrollVideo from '../../components/ScrollVideo.astro';
 import { url } from '../../lib/url.js';
 
 // the on-screen text of the video, for the transcript (same lines as accessibility.astro)
@@ -53,45 +54,14 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
       </button>
     </header>
 
-    <!-- 2. The video, small under the title, grows with the scroll (as in Tre Storie) -->
-    <section class="ts-scene ts-vid" data-scene="video" aria-label="Video">
-      <div class="ts-stage">
-        <figure class="ts-vid__frame" data-player>
-          <video playsinline preload="metadata" data-tall={url('/video/a11y-cover-tall.mp4')} data-wide={url('/video/a11y-cover-wide.mp4')} aria-label="A 31-second animation about accessibility: an orange dot hops across the words. Music only, no voice." aria-describedby="ax-tr">
-            <source src={url('/video/a11y-cover-tall.mp4')} type="video/mp4" media="(max-aspect-ratio: 4/5)" />
-            <source src={url('/video/a11y-cover-wide.mp4')} type="video/mp4" />
-          </video>
-          <button type="button" class="ts-vid__cover" data-start>
-            <picture class="ts-vid__art" aria-hidden="true">
-              <source srcset={url('/video/a11y-cover-tall.webp')} media="(max-aspect-ratio: 4/5)" />
-              <img class="ts-vid__shop" src={url('/video/a11y-cover-wide.webp')} alt="" width="1920" height="1080" />
-            </picture>
-            <span class="ts-vid__play" aria-hidden="true"><Icon name="play" /></span>
-            <span class="sr-only">Play the video, with sound</span>
-          </button>
-          <button type="button" class="ts-vid__resume" data-resume aria-label="Play video" hidden><span class="ts-vid__play"><Icon name="play" /></span></button>
-          <div class="ts-vid__tr" id="ax-tr" hidden>
-            {transcript.map((l) => <p>{l}</p>)}
-          </div>
-          <div class="ts-vid__bar" hidden>
-            <button type="button" class="ts-vid__btn" data-play aria-label="Pause video">
-              <span data-icon="pause"><Icon name="pause" /></span>
-              <span data-icon="play" hidden><Icon name="play" /></span>
-            </button>
-            <div class="ts-vid__vol">
-              <button type="button" class="ts-vid__btn" data-sound aria-label="Mute">
-                <span data-snd="off" hidden><Icon name="speaker-x-mark" /></span>
-                <span data-snd="on"><Icon name="speaker-wave" /></span>
-              </button>
-              <input type="range" class="ts-vid__range" data-volume min="0" max="1" step="0.05" value="1" aria-label="Volume" />
-            </div>
-            <span class="ts-vid__time"><span data-now>0:00</span> / <span data-dur>0:00</span></span>
-            <span class="ts-vid__gap"></span>
-            <button type="button" class="ts-vid__btn ts-vid__btn--text" data-tr aria-expanded="false" aria-controls="ax-tr"><Icon name="document-text" />Transcript</button>
-          </div>
-        </figure>
-      </div>
-    </section>
+    <!-- 2. The video (ScrollVideo): small under the title, it grows with the scroll. Cover: its first frame -->
+    <ScrollVideo id="ax" wide="/video/a11y-cover-wide.mp4" tall="/video/a11y-cover-tall.mp4" light
+      label="A 31-second animation about accessibility: an orange dot hops across the words. Music only, no voice." transcript={transcript}>
+      <picture class="ax-poster" aria-hidden="true">
+        <source srcset={url('/video/a11y-cover-tall.webp')} media="(max-aspect-ratio: 4/5)" />
+        <img src={url('/video/a11y-cover-wide.webp')} alt="" width="1920" height="1080" />
+      </picture>
+    </ScrollVideo>
 
     <!-- 3. Sky: the dot finds four barriers on a checkout, then they get fixed one by one -->
     <section class="ts-scene ax-sky" data-scene="sky" aria-labelledby="sky">
@@ -286,53 +256,8 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
   .ts-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: var(--hdr); overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .ts-stage > .container { width: 100%; }
 
-  /* ---------- 2. Video (copy of tre-storie.astro, no captions) ---------- */
-  .ts-vid { --len: 220vh; margin-top: calc(var(--space-block) - var(--hdr)); }
-  .ts-vid .ts-stage { align-items: flex-start; }
-  .ts-vid__frame {
-    --ar: 1.7778; --maxw: 1280px; --gap: 32px;
-    --vs: .4; position: relative; margin: 0; aspect-ratio: var(--ar);
-    width: min(100vw - var(--gap), (100svh - var(--hdr) - 24px) * var(--ar), var(--maxw)); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--bg); box-shadow: 0 0 0 calc(1px / var(--vs)) var(--line); transform: translateY(var(--ty, 0px)) scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
-  .ts-vid__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  @media (max-aspect-ratio: 4/5) { .ts-vid__frame { --ar: .5625; --maxw: 720px; } }
-  .ts-vid__cover { position: absolute; inset: 0; border: 0; padding: 0; background: var(--bg); cursor: pointer; display: grid; place-items: center; overflow: hidden; z-index: 2; }
-  .ts-vid__art { position: absolute; inset: 0; }
-  .ts-vid__shop { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-  .ts-vid__bar { opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
-  .ts-vid__frame.is-ui:not(.is-small) .ts-vid__bar { opacity: 1; }
-  .ts-vid__frame.is-small .ts-vid__bar, .ts-vid__frame:not(.is-ui) .ts-vid__bar { pointer-events: none; }
-  .ts-vid__frame.is-small .ts-vid__bar { visibility: hidden; }
-  .ts-vid__bar:focus-within { opacity: 1; }  .ts-vid__cover[hidden] { display: none; }
-  .ts-vid__play { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(8,8,8,.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--white); display: grid; place-items: center; transform: scale(calc(1 / var(--vs))); transition: background-color var(--dur-fast); }
-  .ts-vid__resume { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
-  .ts-vid__resume[hidden] { display: none; }
-  .ts-vid__resume:hover .ts-vid__play, .ts-vid__cover:hover .ts-vid__play { background: rgba(8,8,8,.7); }
-  .ts-vid__resume:focus-visible, .ts-vid__cover:focus-visible { outline: 3px solid var(--focus); outline-offset: -6px; }
-  .ts-vid__play :global(svg) { margin-left: 2px; }
-  .ts-vid__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 32px 12px 8px; background: linear-gradient(to top, rgba(8,8,8,.7), transparent); color: var(--white); }
-  .ts-vid__gap { flex: 1; }
-  .ts-vid__vol { display: flex; align-items: center; }
-  .ts-vid__range { width: 0; opacity: 0; margin: 0; accent-color: var(--white); cursor: pointer; transition: width var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
-  .ts-vid__vol:hover .ts-vid__range, .ts-vid__vol:focus-within .ts-vid__range { width: 72px; opacity: 1; margin: 0 8px 0 2px; }
-  @media (hover: none) { .ts-vid__range { display: none; } }
-  .ts-vid__time { padding: 0 8px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ts-vid__bar[hidden] { display: none; }
-  .ts-vid__btn { height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--white); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; transition: background-color var(--dur-fast); }
-  .ts-vid__btn:hover { background: rgba(255,255,255,.16); }
-  .ts-vid__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .ts-vid__btn > span:not([hidden]) { display: flex; }
-  .ts-vid__btn:not(.ts-vid__btn--text) { width: 44px; }
-  .ts-vid__btn--text { padding: 0 12px; }
-  .ts-vid__btn, .ts-vid__time { white-space: nowrap; flex-shrink: 0; }
-  @media (max-width: 480px) {
-    .ts-vid__bar { gap: 0; padding: 32px 8px 6px; }
-    .ts-vid__btn:not(.ts-vid__btn--text) { width: 40px; min-width: 40px; height: 40px; }
-    .ts-vid__btn--text { padding: 0 6px; gap: 4px; height: 40px; }
-    .ts-vid__time { padding: 0 4px; }
-  }
-  .ts-vid__tr { position: absolute; inset: 0; z-index: 2; overflow: auto; background: var(--night); color: var(--on-night); padding: var(--space-inset) var(--space-inset) 96px; font-size: var(--fs-body); line-height: 1.5; text-align: left; }
-  .ts-vid__tr[hidden] { display: none; }
-  .ts-vid__tr p { max-width: 60ch; margin: 0 auto; } .ts-vid__tr p + p { margin-top: 8px; }
+  /* ---------- 2. Video cover (the player is ScrollVideo) ---------- */
+  .ax-poster, .ax-poster img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
   /* ---------- Big text that comes into focus; two lines share the same place and swap ---------- */
   .ts-big { font-size: var(--fs-h2); font-weight: 500; line-height: 1.25; max-width: 32ch; margin: 0 auto; }
@@ -476,7 +401,6 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
   @media (max-width: 900px) {
     .ts { --hdr: 80px; }
     .ts-big { font-size: var(--fs-h4); }
-    .ts-vid__frame { --gap: 24px; }
     .ax-box { gap: 24px; }
     .ax-sky__art { grid-template-columns: 1fr; gap: 16px; width: min(100%, 420px); }
     .ax-mock { padding: 18px 20px; gap: 10px; border-radius: var(--radius-l); margin-right: 36px; }
@@ -509,7 +433,6 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
   :global(:is(.ts-still, .no-js)) .ts-scene { height: auto; margin-top: 0; }
   :global(:is(.ts-still, .no-js)) .ts-stage { position: static; height: auto; padding: var(--space-section) 0 0; overflow: visible; display: block; }
   :global(:is(.ts-still, .no-js)) .ts-results .ts-stage { padding: var(--space-section) 0; }
-  :global(:is(.ts-still, .no-js)) .ts-vid__frame { --vs: 1; width: min(100% - 2 * var(--gutter), var(--maxw)); margin: 0 auto; transform: none; }
   :global(:is(.ts-still, .no-js)) .ts-big :global(.w) { opacity: 1; filter: none; }
   :global(:is(.ts-still, .no-js)) .ax-box { height: auto; gap: var(--space-block); }
   :global(:is(.ts-still, .no-js)) .ax-say { display: contents; }
@@ -574,17 +497,6 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
 
   // u = viewports scrolled into the scene (negative while it's still coming in from below)
   const scenes = {
-    video(s) {
-      const t = ease(seg(scrollY, 0, s.offsetTop + .8 * innerHeight));
-      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .4 : .5, 1, t);
-      f.style.setProperty('--vs', vs.toFixed(4));
-      const pad = parseFloat(getComputedStyle(f.parentElement.closest('.ts-stage')).paddingTop) || 0;
-      f.style.setProperty('--ty', `${(((innerHeight - f.offsetHeight) / 2 - pad) * t).toFixed(1)}px`);
-      on(f, 'is-small', vs < .96);
-      const r = s.getBoundingClientRect();
-      window.axVideo?.(t > .98, r.bottom > innerHeight * .3);
-    },
-
     sky(s, u) {
       const art = s.querySelector('.ax-art'), bs = [...s.querySelectorAll('[data-b]')], notes = [...s.querySelectorAll('[data-note]')];
       say(s, u, 2.5);
@@ -660,84 +572,6 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
       });
     },
   };
-
-  // the video: cover with play, then pause, sound and transcript (as in tre-storie.astro, no captions)
-  {
-    const fig = root.querySelector('[data-player]'), v = fig.querySelector('video');
-    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
-    portrait.addEventListener('change', () => {
-      const at = v.currentTime, playing = !v.paused;
-      v.src = portrait.matches ? v.dataset.tall : v.dataset.wide;
-      v.addEventListener('loadedmetadata', () => { v.currentTime = at; if (playing) v.play().catch(() => {}); }, { once: true });
-      v.load();
-    });
-    const cover = fig.querySelector('[data-start]'), bar = fig.querySelector('.ts-vid__bar'), tr = fig.querySelector('.ts-vid__tr');
-    const play = fig.querySelector('[data-play]'), trBtn = fig.querySelector('[data-tr]');
-    let idle;
-    const ui = (onNow) => {
-      clearTimeout(idle); fig.classList.toggle('is-ui', onNow);
-      if (onNow && !v.paused) idle = setTimeout(() => { if (!fig.contains(document.activeElement) || document.activeElement === v) fig.classList.remove('is-ui'); }, 2500);
-    };
-    fig.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ui(true); });
-    fig.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !v.paused) ui(false); });
-    const small = () => fig.classList.contains('is-small');
-    v.addEventListener('click', (e) => {
-      if (small()) { v.pause(); return; }
-      if (e.pointerType && e.pointerType !== 'mouse') ui(!fig.classList.contains('is-ui')); else v.paused ? v.play() : v.pause();
-    });
-    const scene = fig.closest('.ts-vid');
-    const grow = () => {
-      if (!small() || html.classList.contains('ts-still')) return;
-      scrollTo({ top: scene.offsetTop + .8 * innerHeight, behavior: 'smooth' });
-    };
-    let started = false;
-    const resume = fig.querySelector('[data-resume]');
-    const syncResume = () => { resume.hidden = !(started && v.paused && small()); };
-    new MutationObserver(syncResume).observe(fig, { attributes: true, attributeFilter: ['class'] });
-    resume.addEventListener('click', () => { v.play(); grow(); setTimeout(() => play.focus({ preventScroll: true }), 900); });
-    fig.addEventListener('focusin', () => ui(true));
-    const sync = () => {
-      fig.querySelectorAll('[data-icon]').forEach((i) => (i.hidden = i.dataset.icon !== (v.paused ? 'play' : 'pause')));
-      play.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video');
-      ui(v.paused || fig.classList.contains('is-ui'));
-    };
-    ['play', 'pause', 'ended'].forEach((e) => v.addEventListener(e, () => { sync(); syncResume(); }));
-    const sound = fig.querySelector('[data-sound]'), vol = fig.querySelector('[data-volume]');
-    const syncSound = () => {
-      const off = v.muted || v.volume === 0;
-      sound.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
-      fig.querySelectorAll('[data-snd]').forEach((i) => (i.hidden = i.dataset.snd !== (off ? 'off' : 'on')));
-      vol.value = off ? 0 : v.volume;
-      vol.setAttribute('aria-valuetext', Math.round((off ? 0 : v.volume) * 100) + '%');
-    };
-    v.addEventListener('volumechange', syncSound);
-    sound.addEventListener('click', () => { if (v.volume === 0) v.volume = 1; v.muted = !v.muted; });
-    vol.addEventListener('input', () => { v.volume = +vol.value; v.muted = +vol.value === 0; });
-    const mmss = (t) => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-    const now = fig.querySelector('[data-now]'), dur = fig.querySelector('[data-dur]');
-    v.addEventListener('timeupdate', () => (now.textContent = mmss(v.currentTime)));
-    const setDur = () => (dur.textContent = mmss(v.duration));
-    v.addEventListener('loadedmetadata', setDur); if (v.readyState) setDur();
-    const start = (withSound) => {
-      started = true; cover.hidden = true; bar.hidden = false;
-      v.muted = !withSound; syncSound();
-      v.play().catch(() => { v.muted = true; syncSound(); v.play().catch(() => {}); });
-    };
-    cover.addEventListener('click', () => {
-      const wasSmall = small(); start(true); grow();
-      setTimeout(() => play.focus({ preventScroll: true }), wasSmall ? 900 : 0);
-    });
-    // called by the scroll: it starts by itself once it fills the screen (never in the still version or with Pause on)
-    window.axVideo = (full, inView) => {
-      if (full && !started && !html.classList.contains('is-paused')) start(true);
-      if (!inView && !v.paused) v.pause();
-    };
-    play.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
-    trBtn.addEventListener('click', () => {
-      const open = tr.hidden; tr.hidden = !open; trBtn.setAttribute('aria-expanded', String(open));
-      if (open) v.pause();
-    });
-  }
 
   // the header leaves when you scroll down and comes back, solid, as soon as you scroll up
   {

@@ -7,6 +7,7 @@
 // heart pop 1 -> 1.18 -> 1 in 300 ms, toast "Aggiunto al tuo Book", WhatsApp buttons and message, Christmas red.
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import ScrollVideo from '../../components/ScrollVideo.astro';
 import { url } from '../../lib/url.js';
 
 const img = (f) => url(`/img/tre-storie/scroll/${f}`);
@@ -51,54 +52,13 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
       <p class="ts-intro__lead">Tre Storie is a concept store in Milan. Three people, customers all day, no time for a computer. I designed their site around the phone they already use.</p>
     </header>
 
-    <!-- 2. The video: small under the title, it grows as you scroll up to its own resolution (1280 or 720 px wide).
-         Horizontal on landscape screens, vertical on portrait ones (aspect under 4:5). The frame has the video's
-         proportion, so there are never black bands. -->
-    <section class="ts-scene ts-vid" data-scene="video" aria-label="Video">
-      <div class="ts-stage">
-        <figure class="ts-vid__frame" data-player>
-          <video playsinline preload="metadata" data-tall={url('/video/tre-storie-v2-tall.mp4')} data-wide={url('/video/tre-storie-v2-wide.mp4')} aria-label="A 41-second video about Tre Storie, with a voice-over in English." aria-describedby="ts-tr">
-            <source src={url('/video/tre-storie-v2-tall.mp4')} type="video/mp4" media="(max-aspect-ratio: 4/5)" />
-            <source src={url('/video/tre-storie-v2-wide.mp4')} type="video/mp4" />
-            <track kind="captions" srclang="en" label="English" src={url('/video/tre-storie-v2.en.vtt')} />
-          </video>
-          <!-- YouTube-like captions: our own box, above the controls when they show -->
-          <p class="ts-vid__cc" aria-hidden="true"><span></span></p>
-          <!-- cover: the photo of the shop from the case's old cover, in black and white, with a play button -->
-          <button type="button" class="ts-vid__cover" data-start>
-            <span class="ts-vid__art" aria-hidden="true">
-              <img class="ts-vid__shop" src={url('/img/tre-storie/cover-shop.webp')} alt="" width="765" height="1020" />
-            </span>
-            <span class="ts-vid__play" aria-hidden="true"><Icon name="play" /></span>
-            <span class="sr-only">Play the video, with sound</span>
-          </button>
-          <!-- after a pause on the small video: the play button again, without the cover -->
-          <button type="button" class="ts-vid__resume" data-resume aria-label="Play video" hidden><span class="ts-vid__play"><Icon name="play" /></span></button>
-          <div class="ts-vid__tr" id="ts-tr" hidden>
-            {voice.map((l) => <p>{l}</p>)}
-            <p>{soundLine}</p>
-          </div>
-          <!-- controls like YouTube: play, volume, time on the left; subtitles and transcript on the right -->
-          <div class="ts-vid__bar" hidden>
-            <button type="button" class="ts-vid__btn" data-play aria-label="Pause video">
-              <span data-icon="pause"><Icon name="pause" /></span>
-              <span data-icon="play" hidden><Icon name="play" /></span>
-            </button>
-            <div class="ts-vid__vol">
-              <button type="button" class="ts-vid__btn" data-sound aria-label="Mute">
-                <span data-snd="off" hidden><Icon name="speaker-x-mark" /></span>
-                <span data-snd="on"><Icon name="speaker-wave" /></span>
-              </button>
-              <input type="range" class="ts-vid__range" data-volume min="0" max="1" step="0.05" value="1" aria-label="Volume" />
-            </div>
-            <span class="ts-vid__time"><span data-now>0:00</span> / <span data-dur>0:00</span></span>
-            <span class="ts-vid__gap"></span>
-            <button type="button" class="ts-vid__btn ts-vid__btn--text" data-cc aria-pressed="true"><Icon name="subtitles" /><span class="sr-only">Subtitles </span><span data-cc-word>On</span></button>
-            <button type="button" class="ts-vid__btn ts-vid__btn--text" data-tr aria-expanded="false" aria-controls="ts-tr"><Icon name="document-text" />Transcript</button>
-          </div>
-        </figure>
-      </div>
-    </section>
+    <!-- 2. The video (ScrollVideo): small under the title, it grows with the scroll. Cover: the photo of the shop, in black and white -->
+    <ScrollVideo id="ts" wide="/video/tre-storie-v2-wide.mp4" tall="/video/tre-storie-v2-tall.mp4" captions="/video/tre-storie-v2.en.vtt"
+      label="A 41-second video about Tre Storie, with a voice-over in English." transcript={[...voice, soundLine]}>
+      <span class="ts-vid__art" aria-hidden="true">
+        <img class="ts-vid__shop" src={url('/img/tre-storie/cover-shop.webp')} alt="" width="765" height="1020" />
+      </span>
+    </ScrollVideo>
 
     <!-- 3. The problem, then the bot right under it -> the photo lands on the site -> like -> WhatsApp -->
     <section class="ts-scene ts-bot" data-scene="bot" aria-labelledby="problem">
@@ -282,67 +242,9 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
   .ts-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: var(--hdr); overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .ts-stage > .container { width: 100%; }
 
-  /* ---------- 2. Video: grows from the container to almost full screen ---------- */
-  .ts-vid { --len: 220vh; margin-top: calc(var(--space-block) - var(--hdr)); }
-  .ts-vid .ts-stage { align-items: flex-start; }
-  /* scaled from its top edge: small right under the intro, then it grows down to fill the screen */
-  .ts-vid__frame {
-    /* the video's proportion and resolution: as large as the screen allows, never larger than the file */
-    --ar: 1.7778; --maxw: 1280px; --gap: 32px;
-    --vs: .4; position: relative; margin: 0; aspect-ratio: var(--ar);
-    width: min(100vw - var(--gap), (100svh - var(--hdr) - 24px) * var(--ar), var(--maxw)); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--night); transform: translateY(var(--ty, 0px)) scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
-  .ts-vid__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  @media (max-aspect-ratio: 4/5) { .ts-vid__frame { --ar: .5625; --maxw: 720px; } }
-  .ts-vid__cover { position: absolute; inset: 0; border: 0; padding: 0; background: var(--night); cursor: pointer; display: grid; place-items: center; overflow: hidden; z-index: 2; }
-  /* the old cover, in black and white (same layout as tre-storie.astro) */
+  /* ---------- 2. Video cover (the player is ScrollVideo): the old cover, in black and white ---------- */
   .ts-vid__art { position: absolute; inset: 0; container-type: size; filter: grayscale(1); background: #c8c1ba; }
   .ts-vid__shop { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 40%; }
-  /* captions: small, on a dark box, centred low; they move up when the controls show */
-  .ts-vid__cc { position: absolute; left: 50%; bottom: 24px; z-index: 2; translate: -50% 0; width: max-content; max-width: min(80%, 640px); margin: 0; text-align: center; pointer-events: none; transition: bottom var(--dur-base) var(--ease-out); }
-  .ts-vid__cc span { display: inline; padding: 2px 8px; background: rgba(8,8,8,.75); color: var(--white); font-size: var(--fs-small); line-height: 1.6; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .ts-vid__cc span:empty, .ts-vid__frame.is-nocc .ts-vid__cc { display: none; }
-  .ts-vid__frame.is-ui .ts-vid__cc { bottom: 72px; }
-  /* controls: hidden while the video is small; then they show on hover (desktop) or tap (mobile), like YouTube */
-  .ts-vid__bar { opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
-  .ts-vid__frame.is-ui:not(.is-small) .ts-vid__bar { opacity: 1; }
-  .ts-vid__frame.is-small .ts-vid__bar, .ts-vid__frame:not(.is-ui) .ts-vid__bar { pointer-events: none; }
-  .ts-vid__frame.is-small .ts-vid__bar { visibility: hidden; }
-  .ts-vid__bar:focus-within { opacity: 1; }  .ts-vid__cover[hidden] { display: none; }
-  .ts-vid__play { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(8,8,8,.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--white); display: grid; place-items: center; transform: scale(calc(1 / var(--vs))); transition: background-color var(--dur-fast); }
-  .ts-vid__resume { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
-  .ts-vid__resume[hidden] { display: none; }
-  .ts-vid__frame:has(.ts-vid__resume:not([hidden])) .ts-vid__cc { display: none; }
-  .ts-vid__resume:hover .ts-vid__play { background: rgba(8,8,8,.7); }
-  .ts-vid__resume:focus-visible { outline: 3px solid var(--focus); outline-offset: -6px; }
-  .ts-vid__play :global(svg) { margin-left: 2px; }
-  .ts-vid__cover:hover .ts-vid__play { background: rgba(8,8,8,.7); }
-  .ts-vid__cover:focus-visible { outline: 3px solid var(--focus); outline-offset: -6px; }
-  .ts-vid__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 32px 12px 8px; background: linear-gradient(to top, rgba(8,8,8,.7), transparent); color: var(--white); }
-  .ts-vid__gap { flex: 1; }
-  .ts-vid__vol { display: flex; align-items: center; }
-  .ts-vid__range { width: 0; opacity: 0; margin: 0; accent-color: var(--white); cursor: pointer; transition: width var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
-  .ts-vid__vol:hover .ts-vid__range, .ts-vid__vol:focus-within .ts-vid__range { width: 72px; opacity: 1; margin: 0 8px 0 2px; }
-  @media (hover: none) { .ts-vid__range { display: none; } }
-  .ts-vid__time { padding: 0 8px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ts-vid__bar[hidden] { display: none; }
-  .ts-vid__btn { height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--white); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; transition: background-color var(--dur-fast); }
-  .ts-vid__btn:hover { background: rgba(255,255,255,.16); }
-  .ts-vid__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-  .ts-vid__btn > span:not([hidden]) { display: flex; }
-  .ts-vid__btn:not(.ts-vid__btn--text) { width: 44px; }
-  .ts-vid__btn--text { padding: 0 12px; }
-  .ts-vid__btn :global(svg) { flex-shrink: 0; }
-  .ts-vid__btn, .ts-vid__time { white-space: nowrap; flex-shrink: 0; }
-  @media (max-width: 480px) {
-    .ts-vid__bar { gap: 0; padding: 32px 8px 6px; }
-    .ts-vid__btn:not(.ts-vid__btn--text) { width: 40px; min-width: 40px; height: 40px; }
-    .ts-vid__btn--text { padding: 0 6px; gap: 4px; height: 40px; }
-    .ts-vid__time { padding: 0 4px; }
-  }
-  
-  .ts-vid__tr { position: absolute; inset: 0; z-index: 2; overflow: auto; background: var(--night); color: var(--on-night); padding: var(--space-inset) var(--space-inset) 96px; font-size: var(--fs-body); line-height: 1.5; text-align: left; }
-  .ts-vid__tr[hidden] { display: none; }
-  .ts-vid__tr p { max-width: 60ch; margin: 0 auto; } .ts-vid__tr p + p { margin-top: 8px; }
 
   /* ---------- Big text that comes into focus ---------- */
   .ts-big { font-size: var(--fs-h2); font-weight: 500; line-height: 1.25; max-width: 30ch; margin: 0 auto; }
@@ -518,7 +420,6 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
     .ts-big { font-size: var(--fs-h4); }
     /* the first block keeps the desktop proportion: text at 4% of the screen height (36px on a 900px desktop) */
     .ts-bot .ts-head .ts-big { font-size: min(4svh, 9vw); }
-    .ts-vid__frame { --gap: 24px; }
     .ts-chat__photo { width: 140px; height: 140px; }
     .ts-msg p { font-size: var(--fs-small); padding: 10px 14px; }
     .ts-site__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 12px 12px; }
@@ -539,7 +440,6 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
   /* ---------- Reduced motion or no JS: every scene still, frames one under the other, all the text ---------- */
   :global(:is(.ts-still, .no-js)) .ts-scene { height: auto; margin-top: 0; }
   :global(:is(.ts-still, .no-js)) .ts-stage { position: static; height: auto; padding: var(--space-section) 0; overflow: visible; display: block; }
-  :global(:is(.ts-still, .no-js)) .ts-vid__frame { --vs: 1; width: min(100% - 2 * var(--gutter), var(--maxw)); margin: 0 auto; transform: none; }
   :global(:is(.ts-still, .no-js)) .ts-head { transform: none; }
   :global(:is(.ts-still, .no-js)) .ts-chat { -webkit-mask-image: none; mask-image: none; }
   :global(:is(.ts-still, .no-js)) .ts-big :global(.w) { opacity: 1; filter: none; }
@@ -580,19 +480,6 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
 
   // u = viewports scrolled into the scene (negative while it's still coming in from below)
   const scenes = {
-    video(s, u) {
-      // from the top of the page (small, under the intro) to almost full screen once the scene sticks
-      const t = ease(seg(scrollY, 0, s.offsetTop + .8 * innerHeight));
-      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .4 : .5, 1, t);
-      f.style.setProperty('--vs', vs.toFixed(4));
-      // full size: centred in the screen (the stage sticks at the top, the frame starts under its header padding)
-      const pad = parseFloat(getComputedStyle(f.parentElement.closest('.ts-stage')).paddingTop) || 0;
-      f.style.setProperty('--ty', `${(((innerHeight - f.offsetHeight) / 2 - pad) * t).toFixed(1)}px`);
-      on(f, 'is-small', vs < .96); // no controls while it is small
-      const r = s.getBoundingClientRect();
-      window.tsVideo?.(t > .98, r.bottom > innerHeight * .3);
-    },
-
     bot(s, u) {
       const box = s.querySelector('.ts-box'), o = box.getBoundingClientRect();
       const head = s.querySelector('.ts-head'), chat = s.querySelector('.ts-chat'), list = s.querySelector('.ts-chat__list');
@@ -716,104 +603,6 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
       });
     },
   };
-
-  // the video: cover with play, then pause, subtitles and transcript
-  {
-    const fig = root.querySelector('[data-player]'), v = fig.querySelector('video');
-    // turning a tablet or resizing the window: switch to the other file, from the same second
-    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
-    portrait.addEventListener('change', () => {
-      const at = v.currentTime, playing = !v.paused;
-      v.src = portrait.matches ? v.dataset.tall : v.dataset.wide;
-      v.addEventListener('loadedmetadata', () => { v.currentTime = at; if (playing) v.play().catch(() => {}); }, { once: true });
-      v.load();
-    });
-    const cover = fig.querySelector('[data-start]'), bar = fig.querySelector('.ts-vid__bar'), tr = fig.querySelector('.ts-vid__tr');
-    const play = fig.querySelector('[data-play]'), cc = fig.querySelector('[data-cc]'), trBtn = fig.querySelector('[data-tr]');
-    const track = () => v.textTracks[0];
-    // captions drawn by us (the track stays 'hidden' so the browser does not draw its own)
-    const ccLine = fig.querySelector('.ts-vid__cc span');
-    const showCue = () => { const c = track()?.activeCues?.[0]; ccLine.textContent = c ? c.text : ''; };
-    if (track()) { track().mode = 'hidden'; track().addEventListener('cuechange', showCue); }
-    // controls like YouTube: they show on mouse move or tap, and leave after 2.5 s while playing
-    let idle;
-    const ui = (onNow) => {
-      clearTimeout(idle); fig.classList.toggle('is-ui', onNow);
-      if (onNow && !v.paused) idle = setTimeout(() => { if (!fig.contains(document.activeElement) || document.activeElement === v) fig.classList.remove('is-ui'); }, 2500);
-    };
-    fig.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ui(true); });
-    fig.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !v.paused) ui(false); });
-    const small = () => fig.classList.contains('is-small');
-    v.addEventListener('click', (e) => {
-      if (small()) { v.pause(); return; } // small: a click pauses and the play button comes back
-      if (e.pointerType && e.pointerType !== 'mouse') ui(!fig.classList.contains('is-ui')); else v.paused ? v.play() : v.pause();
-    });
-    // play on the small video: it grows to full screen, like with the scroll
-    const scene = fig.closest('.ts-vid');
-    const grow = () => {
-      if (!small()) return;
-      const still = document.documentElement.classList.contains('ts-still');
-      if (!still) scrollTo({ top: scene.offsetTop + .8 * innerHeight, behavior: 'smooth' });
-    };
-    const resume = fig.querySelector('[data-resume]');
-    const syncResume = () => { resume.hidden = !(started && v.paused && small()); };
-    new MutationObserver(syncResume).observe(fig, { attributes: true, attributeFilter: ['class'] });
-    resume.addEventListener('click', () => { v.play(); grow(); setTimeout(() => play.focus({ preventScroll: true }), 900); });
-    fig.addEventListener('focusin', () => ui(true));
-    const sync = () => {
-      fig.querySelectorAll('[data-icon]').forEach((i) => (i.hidden = i.dataset.icon !== (v.paused ? 'play' : 'pause')));
-      play.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video');
-      ui(v.paused || fig.classList.contains('is-ui'));
-    };
-    ['play', 'pause', 'ended'].forEach((e) => v.addEventListener(e, () => { sync(); syncResume(); }));
-    const sound = fig.querySelector('[data-sound]'), vol = fig.querySelector('[data-volume]');
-    const syncSound = () => {
-      const off = v.muted || v.volume === 0;
-      sound.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
-      fig.querySelectorAll('[data-snd]').forEach((i) => (i.hidden = i.dataset.snd !== (off ? 'off' : 'on')));
-      vol.value = off ? 0 : v.volume;
-      vol.setAttribute('aria-valuetext', Math.round((off ? 0 : v.volume) * 100) + '%');
-    };
-    v.addEventListener('volumechange', syncSound);
-    sound.addEventListener('click', () => { if (v.volume === 0) v.volume = 1; v.muted = !v.muted; });
-    vol.addEventListener('input', () => { v.volume = +vol.value; v.muted = +vol.value === 0; });
-    // time: elapsed / total, like YouTube
-    const mmss = (t) => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-    const now = fig.querySelector('[data-now]'), dur = fig.querySelector('[data-dur]');
-    v.addEventListener('timeupdate', () => (now.textContent = mmss(v.currentTime)));
-    const setDur = () => (dur.textContent = mmss(v.duration));
-    v.addEventListener('loadedmetadata', setDur); if (v.readyState) setDur();
-    let started = false;
-    const start = (withSound) => {
-      started = true; cover.hidden = true; bar.hidden = false;
-      v.muted = !withSound; syncSound();
-      // browsers only allow sound after a click: if they refuse, it plays muted and the sound button is there
-      v.play().catch(() => { v.muted = true; syncSound(); v.play().catch(() => {}); });
-    };
-    cover.addEventListener('click', () => {
-      const wasSmall = small(); start(true); grow();
-      // the controls exist only at full size: focus moves there once the video has grown
-      setTimeout(() => play.focus({ preventScroll: true }), wasSmall ? 900 : 0);
-    });
-    // called by the scroll: it starts by itself once it fills the screen (never with reduced motion or Pause on),
-    // and stops when it leaves the screen
-    window.tsVideo = (full, inView) => {
-      const paused = document.documentElement.classList.contains('is-paused');
-      if (full && !started && !paused) start(true);
-      if (!inView && !v.paused) v.pause();
-    };
-    play.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
-    cc.addEventListener('click', () => {
-      const onNow = cc.getAttribute('aria-pressed') !== 'true';
-      cc.setAttribute('aria-pressed', String(onNow));
-      cc.querySelector('[data-cc-word]').textContent = onNow ? 'On' : 'Off';
-      fig.classList.toggle('is-nocc', !onNow);
-    });
-    trBtn.addEventListener('click', () => {
-      const open = tr.hidden; tr.hidden = !open; trBtn.setAttribute('aria-expanded', String(open));
-      if (open) v.pause();
-    });
-  }
 
   // on this page the header leaves when you scroll down and comes back, solid, as soon as you scroll up
   {
