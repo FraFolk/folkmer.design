@@ -340,8 +340,8 @@ const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
   .ts-big :global(.w.is-on) { opacity: 1; filter: none; }
   .ax-box { height: calc(100svh - var(--hdr) - 24px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-block); }
   .ax-say { display: grid; width: 100%; }
-  /* which case: the client's logo and "Case 1 of 2", in a chip */
-  .ax-case { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 16px 6px 6px; border-radius: var(--radius-pill); background: var(--white); font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
+  /* which case: the client's logo and "Case 1 of 2", no chip around them */
+  .ax-case { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
   .ax-case img { width: 32px; height: 32px; object-fit: contain; border-radius: var(--radius-pill); }
   .ax-say > * { grid-area: 1 / 1; align-self: center; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out); }
   .ax-say > .is-out { opacity: 0; transform: translateY(-24px); filter: blur(6px); }
