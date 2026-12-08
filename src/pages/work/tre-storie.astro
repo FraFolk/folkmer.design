@@ -51,12 +51,14 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
       <p class="ts-intro__lead">Tre Storie is a concept store in Milan. Three people, customers all day, no time for a computer. I designed their site around the phone they already use.</p>
     </header>
 
-    <!-- 2. The video: small under the title, almost full screen as you scroll. Horizontal, vertical under 760 px -->
+    <!-- 2. The video: small under the title, it grows as you scroll up to its own resolution (1280 or 720 px wide).
+         Horizontal on landscape screens, vertical on portrait ones (aspect under 4:5). The frame has the video's
+         proportion, so there are never black bands. -->
     <section class="ts-scene ts-vid" data-scene="video" aria-label="Video">
       <div class="ts-stage">
         <figure class="ts-vid__frame" data-player>
-          <video playsinline preload="metadata" aria-label="A 41-second video about Tre Storie, with a voice-over in English." aria-describedby="ts-tr">
-            <source src={url('/video/tre-storie-v2-tall.mp4')} type="video/mp4" media="(max-width: 760px)" />
+          <video playsinline preload="metadata" data-tall={url('/video/tre-storie-v2-tall.mp4')} data-wide={url('/video/tre-storie-v2-wide.mp4')} aria-label="A 41-second video about Tre Storie, with a voice-over in English." aria-describedby="ts-tr">
+            <source src={url('/video/tre-storie-v2-tall.mp4')} type="video/mp4" media="(max-aspect-ratio: 4/5)" />
             <source src={url('/video/tre-storie-v2-wide.mp4')} type="video/mp4" />
             <track kind="captions" srclang="en" label="English" src={url('/video/tre-storie-v2.en.vtt')} />
           </video>
@@ -282,8 +284,13 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
   .ts-vid { --len: 220vh; margin-top: calc(var(--space-block) - var(--hdr)); }
   .ts-vid .ts-stage { align-items: flex-start; }
   /* scaled from its top edge: small right under the intro, then it grows down to fill the screen */
-  .ts-vid__frame { --vs: .5; position: relative; margin: 0; width: calc(100vw - 32px); height: calc(100svh - var(--hdr) - 24px); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--night); transform: scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
-  .ts-vid__frame video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .ts-vid__frame {
+    /* the video's proportion and resolution: as large as the screen allows, never larger than the file */
+    --ar: 1.7778; --maxw: 1280px; --gap: 32px;
+    --vs: .4; position: relative; margin: 0; aspect-ratio: var(--ar);
+    width: min(100vw - var(--gap), (100svh - var(--hdr) - 24px) * var(--ar), var(--maxw)); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--night); transform: scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
+  .ts-vid__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (max-aspect-ratio: 4/5) { .ts-vid__frame { --ar: .5625; --maxw: 720px; } }
   .ts-vid__cover { position: absolute; inset: 0; border: 0; padding: 0; background: var(--night); cursor: pointer; display: grid; place-items: center; overflow: hidden; z-index: 2; }
   /* the old cover, in black and white (same layout as tre-storie.astro) */
   .ts-vid__art { position: absolute; inset: 0; container-type: size; filter: grayscale(1); background: #c8c1ba; }
@@ -509,7 +516,7 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
     .ts-big { font-size: var(--fs-h4); }
     /* the first block keeps the desktop proportion: text at 4% of the screen height (36px on a 900px desktop) */
     .ts-bot .ts-head .ts-big { font-size: min(4svh, 9vw); }
-    .ts-vid__frame { width: calc(100vw - 24px); }
+    .ts-vid__frame { --gap: 24px; }
     .ts-chat__photo { width: 140px; height: 140px; }
     .ts-msg p { font-size: var(--fs-small); padding: 10px 14px; }
     .ts-site__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 12px 12px; }
@@ -530,7 +537,7 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
   /* ---------- Reduced motion or no JS: every scene still, frames one under the other, all the text ---------- */
   :global(:is(.ts-still, .no-js)) .ts-scene { height: auto; margin-top: 0; }
   :global(:is(.ts-still, .no-js)) .ts-stage { position: static; height: auto; padding: var(--space-section) 0; overflow: visible; display: block; }
-  :global(:is(.ts-still, .no-js)) .ts-vid__frame { --vs: 1; width: auto; height: auto; aspect-ratio: 16 / 9; margin: 0 var(--gutter); transform: none; }
+  :global(:is(.ts-still, .no-js)) .ts-vid__frame { --vs: 1; width: min(100% - 2 * var(--gutter), var(--maxw)); margin: 0 auto; transform: none; }
   :global(:is(.ts-still, .no-js)) .ts-head { transform: none; }
   :global(:is(.ts-still, .no-js)) .ts-chat { -webkit-mask-image: none; mask-image: none; }
   :global(:is(.ts-still, .no-js)) .ts-big :global(.w) { opacity: 1; filter: none; }
@@ -574,7 +581,7 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
     video(s, u) {
       // from the top of the page (small, under the intro) to almost full screen once the scene sticks
       const t = ease(seg(scrollY, 0, s.offsetTop + .8 * innerHeight));
-      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .5 : .86, 1, t);
+      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .4 : .86, 1, t);
       f.style.setProperty('--vs', vs.toFixed(4));
       on(f, 'is-small', vs < .96); // no controls while it is small
       const r = s.getBoundingClientRect();
@@ -708,6 +715,14 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
   // the video: cover with play, then pause, subtitles and transcript
   {
     const fig = root.querySelector('[data-player]'), v = fig.querySelector('video');
+    // turning a tablet or resizing the window: switch to the other file, from the same second
+    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+    portrait.addEventListener('change', () => {
+      const at = v.currentTime, playing = !v.paused;
+      v.src = portrait.matches ? v.dataset.tall : v.dataset.wide;
+      v.addEventListener('loadedmetadata', () => { v.currentTime = at; if (playing) v.play().catch(() => {}); }, { once: true });
+      v.load();
+    });
     const cover = fig.querySelector('[data-start]'), bar = fig.querySelector('.ts-vid__bar'), tr = fig.querySelector('.ts-vid__tr');
     const play = fig.querySelector('[data-play]'), cc = fig.querySelector('[data-cc]'), trBtn = fig.querySelector('[data-tr]');
     const track = () => v.textTracks[0];
