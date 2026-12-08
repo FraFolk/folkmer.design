@@ -272,6 +272,8 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
 
   /* ---------- 1. Intro ---------- */
   .ts-intro { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: var(--space-block); }
+  /* desktop: title, lead and the small video sit in the middle of the first screen */
+  @media (min-width: 901px) { .ts-intro { padding-top: max(var(--space-block), (100svh - var(--hdr) - 560px) / 2); } }
   .ts-intro .h1 { max-width: 18ch; }
   .ts-intro__lead { font-size: var(--fs-lead); color: var(--ink-2); max-width: 46ch; }
 
@@ -288,7 +290,7 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
     /* the video's proportion and resolution: as large as the screen allows, never larger than the file */
     --ar: 1.7778; --maxw: 1280px; --gap: 32px;
     --vs: .4; position: relative; margin: 0; aspect-ratio: var(--ar);
-    width: min(100vw - var(--gap), (100svh - var(--hdr) - 24px) * var(--ar), var(--maxw)); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--night); transform: scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
+    width: min(100vw - var(--gap), (100svh - var(--hdr) - 24px) * var(--ar), var(--maxw)); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--night); transform: translateY(var(--ty, 0px)) scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
   .ts-vid__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (max-aspect-ratio: 4/5) { .ts-vid__frame { --ar: .5625; --maxw: 720px; } }
   .ts-vid__cover { position: absolute; inset: 0; border: 0; padding: 0; background: var(--night); cursor: pointer; display: grid; place-items: center; overflow: hidden; z-index: 2; }
@@ -581,8 +583,11 @@ const waText = 'Ciao! Mi piace molto Sfera luminosa fiocco di neve. È ancora di
     video(s, u) {
       // from the top of the page (small, under the intro) to almost full screen once the scene sticks
       const t = ease(seg(scrollY, 0, s.offsetTop + .8 * innerHeight));
-      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .4 : .86, 1, t);
+      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .4 : .5, 1, t);
       f.style.setProperty('--vs', vs.toFixed(4));
+      // full size: centred in the screen (the stage sticks at the top, the frame starts under its header padding)
+      const pad = parseFloat(getComputedStyle(f.parentElement.closest('.ts-stage')).paddingTop) || 0;
+      f.style.setProperty('--ty', `${(((innerHeight - f.offsetHeight) / 2 - pad) * t).toFixed(1)}px`);
       on(f, 'is-small', vs < .96); // no controls while it is small
       const r = s.getBoundingClientRect();
       window.tsVideo?.(t > .98, r.bottom > innerHeight * .3);
