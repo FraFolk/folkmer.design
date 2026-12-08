@@ -1,235 +1,808 @@
 ---
+// Accessibility case, told with the scroll (live since 08/12/2026; the old version is backed up outside the site, in ~/Studio/archivio). Same mechanics as tre-storie.astro:
+// every scene is a tall section with a sticky stage; the script turns the scroll into "viewports scrolled" (u).
+// The markup is the last frame of every scene: that is what you get without JS, with reduced motion
+// or with "Read without animation" (remembered on this device, key 'still').
+// Illustrations follow the accessibility video (carriera/video/src/accessibility): white cards with a 2px line,
+// grey skeleton bars, dark pill buttons, the orange dot that hops from one thing to the next. No real client screens.
+// The video player is a copy of the one in tre-storie.astro, without captions (the video has music only).
 import Base from '../../layouts/Base.astro';
-import CaseIntro from '../../components/CaseIntro.astro';
-import CoverVideo from '../../components/CoverVideo.astro';
+import Icon from '../../components/Icon.astro';
 import { url } from '../../lib/url.js';
 
-// TODO(Francesca): Sky timeline and team; replace the .visual-slot with a before/after visual.
-const steps = [
-  { n: '01', title: 'Audit', text: 'Every touchpoint checked against UNI EN 301 549, criterion by criterion.' },
-  { n: '02', title: 'Design fixes', text: 'Contrast, focus states, labels, reading order, touch targets. Fixed in the design first, with annotations for the developers.' },
-  { n: '03', title: 'Review', text: 'Design and development reviewed against the criteria, so the fixes actually made it to production.' },
-  { n: '04', title: 'Training', text: 'Sessions with the developers on the why, not only the how. Bugs stop coming back when the people writing the code know the reason.' },
+// the on-screen text of the video, for the transcript (same lines as accessibility.astro)
+const transcript = [
+  '1 in 6 of us live with a disability.',
+  'I design for tired eyes, shaky hands, busy minds, quiet ears.',
+  'A method for every client.',
+  'Fix it once. Fixed everywhere.',
+  'Find it. Rank it. Fix it.',
+  '2,000+ barriers removed.',
+  '85% of accessibility criteria met. Measured, not promised.',
+  '1 in 6 people are waiting. Is your product ready?',
+  'Sound: music only, no voice. Music by Tohid Golkar, used with permission.',
 ];
+// Sky: the four barriers on the checkout, in the order the dot finds them
+const sky = [
+  ['WCAG 1.4.3', 'Text too light to read'],
+  ['WCAG 2.4.7', 'No focus. Where am I?'],
+  ['WCAG 3.3.2', 'A field with no name'],
+  ['WCAG 2.5.8', 'A button too small for a finger'],
+];
+// Crédit Agricole: the same five defects on every screen (examples, no numbers)
+const ca = [
+  ['WCAG 1.4.3', 'A label too light for its background'],
+  ['WCAG 4.1.2', 'An icon button with no name'],
+  ['WCAG 2.4.3', 'Focus jumps from the header to the footer'],
+  ['WCAG 1.1.1', 'An image with no description'],
+  ['WCAG 2.5.8', 'A target too small to tap'],
+];
+const screens = 7;
+const kit = ['Labels', 'Roles', 'Focus order', 'Touch targets', 'States'];
 ---
 <Base title="Accessibility that sticks · Francesca Folkmer"
-  description="Two accessibility projects, two approaches: at Sky, a measured jump from 50% to 85% compliance; at Crédit Agricole, accessibility moved into the design, before the code.">
-  <article class="container case">
-    <CaseIntro
-      tags={['Accessibility', 'Media', 'Banking', 'Developer training']}
-      title="Accessibility that sticks"
-      facts={[['Projects', 'Sky (Sep 2025 - Now), Crédit Agricole (2025 - Now)'], ['Role', 'Accessibility lead & UX/UI Designer'], ['Standards', 'WCAG 2.2, UNI EN 301 549']]}
-    >
-      <Fragment slot="media"><CoverVideo
-        id="a11y-video"
-        wide="/video/a11y-cover-wide.mp4" tall="/video/a11y-cover-tall.mp4"
-        posterWide="/video/a11y-cover-wide.webp" posterTall="/video/a11y-cover-tall.webp"
-        label="A 30-second animation about accessibility: an orange dot hops across the words. The transcript has all the on-screen text."
-        transcript={[
-          '1 in 6 of us live with a disability.',
-          'I design for tired eyes, shaky hands, busy minds, quiet ears.',
-          'A method for every client.',
-          'Fix it once. Fixed everywhere.',
-          'Find it. Rank it. Fix it.',
-          '2,000+ barriers removed.',
-          '85% of accessibility criteria met. Measured, not promised.',
-          '1 in 6 people are waiting. Is your product ready?',
-          'Sound: music only, no voice. Music by Tohid Golkar, used with permission.',
-        ]}
-      /></Fragment>
-      <p>Two projects, two approaches. At Sky I audited and fixed seven live touchpoints, and we measured it: compliance went from <b>50% to 85%</b>, with <b>two touchpoints at 100%</b>. At Crédit Agricole, 300+ defects kept coming back, so the approach changed: accessibility now goes <b>into the design</b>, before a line of code.</p>
-    </CaseIntro>
+  description="Two accessibility projects, one lesson: at Sky, a measured jump from 50% to 85% compliance; at Crédit Agricole, accessibility moved into the design, before the code.">
+  <article class="ts ax">
 
-    <header class="chapter reveal" aria-labelledby="ch-sky">
-      <h2 id="ch-sky" class="h2 chapter__title">Sky</h2>
-      <p class="chapter__lead">Seven touchpoints already live: audit, fix, review, teach, and measure everything. Since September 2025, one round after another.</p>
+    <!-- 1. Title, two lines and the switch for the still version -->
+    <header class="container ts-intro">
+      <h1 class="h1">Accessibility that sticks</h1>
+      <p class="ts-intro__lead">1 in 6 people live with a disability. When a product isn't accessible, they're the ones left out. I find what stops them, and make sure it stays fixed.</p>
+      <button type="button" class="ax-still" data-still role="switch" aria-checked="false">
+        <span class="ax-still__track" aria-hidden="true"><span class="ax-still__knob"></span></span>Read without animation
+      </button>
     </header>
 
-    <section class="measure reveal" aria-labelledby="measure">
-      <div class="measure__text">
-        <p class="eyebrow">The starting point</p>
-        <h3 id="measure" class="h2">Half accessible isn't accessible</h3>
-        <p>Seven Sky touchpoints met about half of the applicable criteria of UNI EN 301 549, the European standard that includes WCAG. We measured one simple thing: criteria passed ÷ applicable criteria. Easy to repeat, easy to explain to people who have never heard of WCAG.</p>
-      </div>
-      <img class="measure__img" src={url('/img/sky-code.webp')} width="1273" height="607" loading="lazy"
-        alt="A Sky checkout page next to the browser developer tools, open on its HTML: where each criterion gets checked." />
-    </section>
-
-    <section class="steps" aria-labelledby="how">
-      <div class="results__intro reveal">
-        <p class="eyebrow">What I did</p>
-        <h3 id="how" class="h2">Audit, fix, review, teach</h3>
-      </div>
-      <ol class="steps__list">
-        {steps.map((s) => (
-          <li class="step reveal">
-            <span class="step__n" aria-hidden="true">{s.n}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="results" aria-labelledby="results">
-      <div class="results__intro reveal">
-        <p class="eyebrow">What changed</p>
-        <h3 id="results" class="h2">Seven touchpoints later</h3>
-      </div>
-      <div class="results__grid">
-        <div class="result result--stat reveal">
-          <p class="result__num">85%</p>
-          <p><span class="result__label">Measured</span>UNI EN 301 549 compliance across the seven touchpoints.</p>
-        </div>
-        <div class="result result--stat reveal">
-          <p class="result__num">2</p>
-          <p><span class="result__label">Touchpoints</span>pass every applicable criterion.</p>
-        </div>
-        <div class="result reveal">
-          <b>A team that knows why</b>
-          <p>Developers trained on accessibility, so new features start from a better place.</p>
-        </div>
-      </div>
-    </section>
-
-    <header class="chapter reveal" aria-labelledby="ch-ca">
-      <h2 id="ch-ca" class="h2 chapter__title">Crédit Agricole</h2>
-      <p class="chapter__lead">A banking app with 300+ accessibility defects. Fixing them at the end stopped working, so the approach changed: we step in directly in the design.</p>
-    </header>
-
-    <section class="split" aria-labelledby="ca-problem">
-      <div class="split__text reveal">
-        <div class="split__title">
-          <p class="eyebrow">The problem</p>
-          <h3 id="ca-problem" class="h2">We didn't have a bug problem. We had a process problem.</h3>
-        </div>
-        <div class="prose">
-          <p>The audit of the app's core templates found <b>over 300 accessibility defects</b>. The workflow was <b>"fix it at the end"</b>: design, develop, test, and only then discover what doesn't work. Which meant:</p>
-          <ul>
-            <li><b>Costly revisions:</b> endless back and forth between designers and developers.</li>
-            <li><b>Delayed releases:</b> UAT kept getting blocked by critical accessibility issues.</li>
-            <li><b>Compliance risk:</b> no way to guarantee an inclusive experience for everyone.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="split__media defects reveal" aria-hidden="true">
-        <img class="defects__num" src={url('/img/ca-300.svg')} alt="" />
-        <p class="defects__word">defect</p>
-        <div class="defects__notes">
-          {[0, 1, 2, 3].map((i) => (
-            <div class={`note note--${i}`}>
-              <span class="note__tag">WCAG 1.4.3</span>
-              <span class="note__text">The contrast between the label and the background is not sufficient. It has to be at least 4.5:1.</span>
+    <!-- 2. The video, small under the title, grows with the scroll (as in Tre Storie) -->
+    <section class="ts-scene ts-vid" data-scene="video" aria-label="Video">
+      <div class="ts-stage">
+        <figure class="ts-vid__frame" data-player>
+          <video playsinline preload="metadata" data-tall={url('/video/a11y-cover-tall.mp4')} data-wide={url('/video/a11y-cover-wide.mp4')} aria-label="A 31-second animation about accessibility: an orange dot hops across the words. Music only, no voice." aria-describedby="ax-tr">
+            <source src={url('/video/a11y-cover-tall.mp4')} type="video/mp4" media="(max-aspect-ratio: 4/5)" />
+            <source src={url('/video/a11y-cover-wide.mp4')} type="video/mp4" />
+          </video>
+          <button type="button" class="ts-vid__cover" data-start>
+            <picture class="ts-vid__art" aria-hidden="true">
+              <source srcset={url('/video/a11y-cover-tall.webp')} media="(max-aspect-ratio: 4/5)" />
+              <img class="ts-vid__shop" src={url('/video/a11y-cover-wide.webp')} alt="" width="1920" height="1080" />
+            </picture>
+            <span class="ts-vid__play" aria-hidden="true"><Icon name="play" /></span>
+            <span class="sr-only">Play the video, with sound</span>
+          </button>
+          <button type="button" class="ts-vid__resume" data-resume aria-label="Play video" hidden><span class="ts-vid__play"><Icon name="play" /></span></button>
+          <div class="ts-vid__tr" id="ax-tr" hidden>
+            {transcript.map((l) => <p>{l}</p>)}
+          </div>
+          <div class="ts-vid__bar" hidden>
+            <button type="button" class="ts-vid__btn" data-play aria-label="Pause video">
+              <span data-icon="pause"><Icon name="pause" /></span>
+              <span data-icon="play" hidden><Icon name="play" /></span>
+            </button>
+            <div class="ts-vid__vol">
+              <button type="button" class="ts-vid__btn" data-sound aria-label="Mute">
+                <span data-snd="off" hidden><Icon name="speaker-x-mark" /></span>
+                <span data-snd="on"><Icon name="speaker-wave" /></span>
+              </button>
+              <input type="range" class="ts-vid__range" data-volume min="0" max="1" step="0.05" value="1" aria-label="Volume" />
             </div>
-          ))}
-        </div>
+            <span class="ts-vid__time"><span data-now>0:00</span> / <span data-dur>0:00</span></span>
+            <span class="ts-vid__gap"></span>
+            <button type="button" class="ts-vid__btn ts-vid__btn--text" data-tr aria-expanded="false" aria-controls="ax-tr"><Icon name="document-text" />Transcript</button>
+          </div>
+        </figure>
       </div>
     </section>
 
-    <section class="split split--media-first" aria-labelledby="strategy">
-      <div class="split__media reveal">
-        <img class="draw-in" src={url("/img/ca-strategy.webp")} alt="A monthly spending card before and after: the accessible version has clearer labels, contrast and states. Label: make every component accessible." width="629" height="480" />
-      </div>
-      <div class="split__text reveal">
-        <div class="split__title">
-          <p class="eyebrow">The idea</p>
-          <h3 id="strategy" class="h2">From patching to prevention</h3>
+    <!-- 3. Sky: the dot finds four barriers on a checkout, then they get fixed one by one -->
+    <section class="ts-scene ax-sky" data-scene="sky" aria-labelledby="sky">
+      <div class="ts-stage">
+        <div class="container">
+          <div class="ax-box">
+            <p class="ax-case"><img src={url('/img/brands/sky.webp')} alt="Sky" width="32" height="32" />Case 1 of 2</p>
+            <div class="ax-say">
+              <h2 id="sky" class="ts-big" data-words>Sky had seven touchpoints already live. They met half of the accessibility criteria.</h2>
+              <p class="ts-big" data-words>I checked every touchpoint against the European standard, one criterion at a time. Then I fixed it in the design, reviewed it in the code and explained the why to the developers.</p>
+            </div>
+            <div class="ax-art ax-sky__art" aria-hidden="true">
+              <div class="ax-mock">
+                <p class="ax-mock__k">Checkout</p>
+                <p class="ax-mock__h">Your order</p>
+                <div class="ax-b ax-b--low is-found" data-b>
+                  <p class="ax-mock__low">2 items · €48.00 · Arrives on Friday</p>
+                  <span class="ax-mark"><b>1</b><i>✓</i><span class="ax-ring"></span></span>
+                </div>
+                <div class="ax-b ax-b--opts is-found" data-b>
+                  <span class="ax-opt"><span class="ax-opt__r"></span>Home delivery</span>
+                  <span class="ax-opt"><span class="ax-opt__r"></span>Pick up in store</span>
+                  <span class="ax-mark"><b>2</b><i>✓</i><span class="ax-ring"></span></span>
+                </div>
+                <div class="ax-b ax-b--field is-found" data-b>
+                  <span class="ax-mock__label">Email</span>
+                  <span class="ax-mock__input"><i></i></span>
+                  <span class="ax-mark"><b>3</b><i>✓</i><span class="ax-ring"></span></span>
+                </div>
+                <div class="ax-b ax-b--pay is-found" data-b>
+                  <span class="ax-pay">Pay €48.00</span>
+                  <span class="ax-mark"><b>4</b><i>✓</i><span class="ax-ring"></span></span>
+                </div>
+              </div>
+              <ol class="ax-notes">
+                {sky.map(([tag, t], i) => (
+                  <li class="ax-note is-on" data-note>
+                    <span class="ax-note__n"><b>{i + 1}</b><i>✓</i></span>
+                    <span><span class="ax-note__tag">{tag}</span>{t}</span>
+                  </li>
+                ))}
+              </ol>
+              <span class="ax-hop"></span>
+            </div>
+            <!-- still version only: the same checkout, fixed; one check and the four cards in a pile -->
+            <div class="ax-art ax-sky__art ax-sky__fixed" aria-hidden="true">
+              <div class="ax-mock">
+                <p class="ax-mock__k">Checkout</p>
+                <p class="ax-mock__h">Your order</p>
+                <div class="ax-b ax-b--low is-fixed"><p class="ax-mock__low">2 items · €48.00 · Arrives on Friday</p></div>
+                <div class="ax-b ax-b--opts is-fixed">
+                  <span class="ax-opt"><span class="ax-opt__r"></span>Home delivery</span>
+                  <span class="ax-opt"><span class="ax-opt__r"></span>Pick up in store</span>
+                </div>
+                <div class="ax-b ax-b--field is-fixed"><span class="ax-mock__label">Email</span><span class="ax-mock__input"><i></i></span></div>
+                <div class="ax-b ax-b--pay is-fixed"><span class="ax-pay">Pay €48.00</span></div>
+              </div>
+              <div class="ax-pile2">
+                {sky.map(([tag, t]) => <span class="ax-note is-on"><span><span class="ax-note__tag">{tag}</span>{t}</span></span>)}
+                <span class="ax-pile2__ok">✓</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="prose">
-          <p>The issues kept coming back because they were born in the <b>UI kit itself</b>.</p>
-          <p>So I proposed a shift: from a standard UI kit to an <b>accessibility-first design system</b>. Developers receive components that are already compliant, and the room for error gets a lot smaller. In other words: shift left.</p>
-        </div>
       </div>
+      <p class="sr-only">On a Sky checkout, four barriers: text too light to read (WCAG 1.4.3), no visible focus (2.4.7), a field with no label (3.3.2) and a button too small to tap (2.5.8). One by one they get fixed: darker text, a focus ring, an "Email" label, a full-size Pay button.</p>
     </section>
 
-    <section class="split" aria-labelledby="solution">
-      <div class="split__text reveal">
-        <div class="split__title">
-          <p class="eyebrow">What we built</p>
-          <h3 id="solution" class="h2">The Accessibility Kit</h3>
+    <!-- 4. Crédit Agricole: the same defects on one screen after the other, the counter climbs to 300+ -->
+    <section class="ts-scene ax-ca" data-scene="ca" aria-labelledby="ca">
+      <div class="ts-stage">
+        <div class="container">
+          <div class="ax-box">
+            <p class="ax-case"><img src={url('/img/brands/credit-agricole.webp')} alt="Crédit Agricole" width="32" height="32" />Case 2 of 2</p>
+            <div class="ax-say">
+              <h2 id="ca" class="ts-big" data-words>At Crédit Agricole, the audit found 300+ defects. We fixed them on one screen, and the same ones turned up on the next.</h2>
+              <p class="ts-big" data-words>They were born in the design, inside the components. Every new screen built with them brought them back.</p>
+            </div>
+            <div class="ax-art ax-ca__art" aria-hidden="true">
+              <p class="ax-count"><b data-count>300+</b> defects</p>
+              <div class="ax-track">
+                {Array.from({ length: screens }, (_, k) => (
+                  <div class={`ax-slot${k === 0 ? ' is-cur' : ''}`} data-slot>
+                    <div class="ax-phone">
+                      <span class="ax-phone__top"><i></i><i></i></span>
+                      <span class="ax-phone__h"></span>
+                      <span class="ax-phone__img"></span>
+                      <span class="ax-phone__l"></span>
+                      <span class="ax-phone__l ax-phone__l--s"></span>
+                      <span class="ax-phone__btn"></span>
+                    </div>
+                    {ca.map(([tag, t], j) => (
+                      <span class={`ax-note ax-note--ca ax-note--p${j} is-on${k === 0 ? ' is-fixed' : ''}`} data-note>
+                        <span class="ax-note__n"><b></b><i>✓</i></span>
+                        <span><span class="ax-note__tag">{tag}</span>{t}</span>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="prose">
-          <p>A handoff framework that tells developers exactly how each component has to behave:</p>
-          <ul>
-            <li><b>Semantic annotations:</b> screen reader labels, roles and traits for every element.</li>
-            <li><b>Focus order:</b> the logical path for keyboard and assistive technology users.</li>
-            <li><b>Redlines and touch targets:</b> minimum hit areas and contrast ratios.</li>
-            <li><b>States:</b> hover, focus, active, disabled. Every state defined, no guessing.</li>
+      </div>
+      <p class="sr-only">A phone screen with five defects: a label too light for its background (WCAG 1.4.3), an icon button with no name (4.1.2), focus that jumps from the header to the footer (2.4.3), an image with no description (1.1.1) and a target too small to tap (2.5.8). They get fixed, and the next screen arrives with the same five. Screen after screen, the count reaches 300+.</p>
+    </section>
+
+    <!-- 5. Shift left: the dot goes back from Test to Design; the kit comes out of Design -->
+    <section class="ts-scene ax-shift" data-scene="shift" aria-labelledby="shift">
+      <div class="ts-stage">
+        <div class="container">
+          <div class="ax-box">
+            <div class="ax-say">
+              <h2 id="shift" class="ts-big" data-words>So I moved accessibility to where the defects were born.</h2>
+              <p class="ts-big" data-words>We built the Accessibility Kit: every component reaches the developers with labels, roles, focus order, touch targets and states already written in. Fix it once in the component, and it's fixed on every screen that uses it.</p>
+            </div>
+            <div class="ax-art ax-shift__art is-born" aria-hidden="true">
+              <ol class="ax-pipe">
+                <li class="ax-node" data-node><span class="ax-node__c"><span class="ax-ring"></span></span>Design</li>
+                <li class="ax-node" data-node><span class="ax-node__c"></span>Develop</li>
+                <li class="ax-node" data-node><span class="ax-node__c"><span class="ax-ring"></span></span>Test</li>
+              </ol>
+              <div class="ax-pile">
+                {ca.slice(0, 3).map(([tag]) => <span class="ax-pile__n"><span class="ax-note__dot"></span>{tag}</span>)}
+              </div>
+              <ul class="ax-chips">
+                {kit.map((k) => <li class="is-on">{k}</li>)}
+              </ul>
+              <span class="ax-hop"></span>
+            </div>
+          </div>
+        </div>
+        <span class="ax-zoom" aria-hidden="true"></span>
+      </div>
+      <p class="sr-only">A line with three steps: design, develop, test. The defects used to show up at test. The orange dot moves back to design, and the kit comes out of it: labels, roles, focus order, touch targets, states.</p>
+    </section>
+
+    <!-- 6. Results on dark, one at a time, then the next case -->
+    <section class="ts-scene ts-results ax-results" data-scene="results" aria-labelledby="results">
+      <h2 id="results" class="sr-only">The results</h2>
+      <div class="ts-stage">
+        <div class="container">
+          <ul class="ts-res">
+            <li><b class="ts-res__num">50% → 85%</b><span>of the accessibility criteria met at Sky, across seven touchpoints. Measured.</span></li>
+            <li><b class="ts-res__num">2</b><span>Sky touchpoints at 100%.</span></li>
+            <li><b class="ts-res__num">2,000+</b><span>barriers removed across these two projects.</span></li>
+            <li><b class="ts-res__num">~80%</b><span>fewer accessibility bugs in testing at Crédit Agricole. That's the target, as the kit rolls out screen by screen.</span></li>
+            <li><b class="ts-res__line">Fixing is the easy part. Accessibility sticks when it starts in the design, and the people writing the code know why.</b></li>
+            <li class="ts-res__end">
+              <p class="ax-next__k">Next case</p>
+              <p class="ax-next__t">A shop website that runs from a chat</p>
+              <a class="roll roll--light" href={url('/work/tre-storie/')}>
+                <span>View Tre Storie</span>
+                <span class="roll__ball" aria-hidden="true"><Icon name="arrow-right" size={22} /></span>
+              </a>
+            </li>
           </ul>
-          <p>The kit is being rolled out screen by screen. The <b>target</b>: about 80% fewer accessibility bugs in UAT.</p>
         </div>
       </div>
-      <div class="split__media reveal">
-        <img src={url("/img/ca-solution.webp")} alt="A mortgage screen annotated with accessibility labels: A1 alternative text on the image, #1 back button with its aria-label." width="542" height="483" />
-      </div>
     </section>
-
-    <section class="retro reveal" aria-labelledby="retro">
-      <h2 id="retro" class="h2">What I learned</h2>
-      <p>Fixing is the easy part. What makes accessibility stick is moving it earlier, into the components, and explaining the why to the people who write the code. And talking about it in the language of the business: fewer blocked releases, less rework, lower risk.</p>
-    </section>
-
   </article>
 </Base>
 
 <style>
-  .chapter { display: flex; flex-direction: column; gap: 12px; padding-top: clamp(32px, 4vw, 56px); border-top: 1px solid var(--line); }
-  .chapter__lead { font-size: var(--fs-lead); color: var(--ink-2); max-width: 52ch; }
+  .ts { --hdr: 96px; display: flex; flex-direction: column; text-align: center; }
 
-  .visual-slot {
-    aspect-ratio: 540 / 400; border-radius: var(--radius-l);
-    border: 2px dashed var(--line); background: var(--surface);
-    display: grid; place-items: center; color: var(--ink-2); font-size: var(--fs-small); text-align: center; padding: 16px;
+  /* ---------- Header on this page: solid, leaves on scroll down (as in Tre Storie) ---------- */
+  :global(html.ts-hdr .site-header) { transition: transform var(--dur-slow) var(--ease-out); }
+  :global(html.ts-hdr .site-header::before) { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; inset: 0; }
+  :global(html.ts-hdr.ts-hdr-away .site-header) { transform: translateY(-110%); }
+  @media (prefers-reduced-motion: reduce) { :global(html.ts-hdr .site-header) { transition: none; } }
+
+  /* ---------- 1. Intro ---------- */
+  /* above the video scene, which starts a little higher (negative margin) and would take the clicks */
+  .ts-intro { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: var(--space-block); }
+  @media (min-width: 901px) { .ts-intro { padding-top: max(var(--space-block), (100svh - var(--hdr) - 620px) / 2); } }
+  .ts-intro .h1 { max-width: 18ch; }
+  .ts-intro__lead { font-size: var(--fs-lead); color: var(--ink-2); max-width: 46ch; }
+
+  /* "Read without animation": a toggle button; the ring fills with the orange dot when it is on */
+  /* "Read without animation": a small switch on the left, the label on the right */
+  .ax-still { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--ink); font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; }
+  .ax-still:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .ax-still__track { position: relative; flex: none; width: 40px; height: 24px; border-radius: var(--radius-pill); border: 2px solid var(--ink-2); background: var(--bg); transition: background-color var(--dur-fast), border-color var(--dur-fast); }
+  .ax-still__knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink-2); transition: transform var(--dur-base) var(--ease-spring), background-color var(--dur-fast); }
+  .ax-still:hover .ax-still__track { background: var(--surface-2); }
+  .ax-still[aria-checked='true'] .ax-still__track { background: var(--orange-text); border-color: var(--orange-text); }
+  .ax-still[aria-checked='true'] .ax-still__knob { transform: translateX(16px); background: var(--white); }
+
+  /* ---------- Scenes: a tall section, a sticky stage ---------- */
+  .ts-scene { position: relative; height: var(--len, 300vh); }
+  .ts-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: var(--hdr); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .ts-stage > .container { width: 100%; }
+
+  /* ---------- 2. Video (copy of tre-storie.astro, no captions) ---------- */
+  .ts-vid { --len: 220vh; margin-top: calc(var(--space-block) - var(--hdr)); }
+  .ts-vid .ts-stage { align-items: flex-start; }
+  .ts-vid__frame {
+    --ar: 1.7778; --maxw: 1280px; --gap: 32px;
+    --vs: .4; position: relative; margin: 0; aspect-ratio: var(--ar);
+    width: min(100vw - var(--gap), (100svh - var(--hdr) - 24px) * var(--ar), var(--maxw)); border-radius: calc(var(--radius-l) / var(--vs)); overflow: hidden; background: var(--bg); box-shadow: 0 0 0 calc(1px / var(--vs)) var(--line); transform: translateY(var(--ty, 0px)) scale(var(--vs)); transform-origin: 50% 0; will-change: transform; }
+  .ts-vid__frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (max-aspect-ratio: 4/5) { .ts-vid__frame { --ar: .5625; --maxw: 720px; } }
+  .ts-vid__cover { position: absolute; inset: 0; border: 0; padding: 0; background: var(--bg); cursor: pointer; display: grid; place-items: center; overflow: hidden; z-index: 2; }
+  .ts-vid__art { position: absolute; inset: 0; }
+  .ts-vid__shop { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .ts-vid__bar { opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
+  .ts-vid__frame.is-ui:not(.is-small) .ts-vid__bar { opacity: 1; }
+  .ts-vid__frame.is-small .ts-vid__bar, .ts-vid__frame:not(.is-ui) .ts-vid__bar { pointer-events: none; }
+  .ts-vid__frame.is-small .ts-vid__bar { visibility: hidden; }
+  .ts-vid__bar:focus-within { opacity: 1; }  .ts-vid__cover[hidden] { display: none; }
+  .ts-vid__play { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(8,8,8,.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--white); display: grid; place-items: center; transform: scale(calc(1 / var(--vs))); transition: background-color var(--dur-fast); }
+  .ts-vid__resume { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+  .ts-vid__resume[hidden] { display: none; }
+  .ts-vid__resume:hover .ts-vid__play, .ts-vid__cover:hover .ts-vid__play { background: rgba(8,8,8,.7); }
+  .ts-vid__resume:focus-visible, .ts-vid__cover:focus-visible { outline: 3px solid var(--focus); outline-offset: -6px; }
+  .ts-vid__play :global(svg) { margin-left: 2px; }
+  .ts-vid__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 32px 12px 8px; background: linear-gradient(to top, rgba(8,8,8,.7), transparent); color: var(--white); }
+  .ts-vid__gap { flex: 1; }
+  .ts-vid__vol { display: flex; align-items: center; }
+  .ts-vid__range { width: 0; opacity: 0; margin: 0; accent-color: var(--white); cursor: pointer; transition: width var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+  .ts-vid__vol:hover .ts-vid__range, .ts-vid__vol:focus-within .ts-vid__range { width: 72px; opacity: 1; margin: 0 8px 0 2px; }
+  @media (hover: none) { .ts-vid__range { display: none; } }
+  .ts-vid__time { padding: 0 8px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ts-vid__bar[hidden] { display: none; }
+  .ts-vid__btn { height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--white); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 var(--fs-small)/1 inherit; font-family: inherit; cursor: pointer; transition: background-color var(--dur-fast); }
+  .ts-vid__btn:hover { background: rgba(255,255,255,.16); }
+  .ts-vid__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .ts-vid__btn > span:not([hidden]) { display: flex; }
+  .ts-vid__btn:not(.ts-vid__btn--text) { width: 44px; }
+  .ts-vid__btn--text { padding: 0 12px; }
+  .ts-vid__btn, .ts-vid__time { white-space: nowrap; flex-shrink: 0; }
+  @media (max-width: 480px) {
+    .ts-vid__bar { gap: 0; padding: 32px 8px 6px; }
+    .ts-vid__btn:not(.ts-vid__btn--text) { width: 40px; min-width: 40px; height: 40px; }
+    .ts-vid__btn--text { padding: 0 6px; gap: 4px; height: 40px; }
+    .ts-vid__time { padding: 0 4px; }
   }
-  .visual-slot--wide { aspect-ratio: 1328 / 520; margin-top: 32px; }
+  .ts-vid__tr { position: absolute; inset: 0; z-index: 2; overflow: auto; background: var(--night); color: var(--on-night); padding: var(--space-inset) var(--space-inset) 96px; font-size: var(--fs-body); line-height: 1.5; text-align: left; }
+  .ts-vid__tr[hidden] { display: none; }
+  .ts-vid__tr p { max-width: 60ch; margin: 0 auto; } .ts-vid__tr p + p { margin-top: 8px; }
 
-  .measure { display: grid; grid-template-columns: minmax(0, 654fr) minmax(0, 540fr); gap: clamp(32px, 7vw, 134px); align-items: center; }
-  .measure__img { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 32px rgba(0,0,0,.12)); }
-  .measure__text { display: flex; flex-direction: column; gap: 12px; }
+  /* ---------- Big text that comes into focus; two lines share the same place and swap ---------- */
+  .ts-big { font-size: var(--fs-h2); font-weight: 500; line-height: 1.25; max-width: 32ch; margin: 0 auto; }
+  .ts-big :global(.w) { display: inline-block; opacity: .2; filter: blur(5px); transition: opacity var(--dur-base) var(--ease-out), filter var(--dur-base) var(--ease-out); }
+  .ts-big :global(.w.is-on) { opacity: 1; filter: none; }
+  .ax-box { height: calc(100svh - var(--hdr) - 24px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-block); }
+  .ax-say { display: grid; width: 100%; }
+  /* which case: the client's logo and "Case 1 of 2", in a chip */
+  .ax-case { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 16px 6px 6px; border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--white); font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
+  .ax-case img { width: 32px; height: 32px; object-fit: contain; border-radius: var(--radius-pill); }
+  .ax-say > * { grid-area: 1 / 1; align-self: center; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), filter var(--dur-slow) var(--ease-out); }
+  .ax-say > .is-out { opacity: 0; transform: translateY(-24px); filter: blur(6px); }
+  .ax-art { position: relative; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+  .ax-art.is-off { opacity: 0; transform: translateY(32px) scale(.98); }
 
-  .steps { display: flex; flex-direction: column; gap: 32px; }
-  .steps__list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .step { background: var(--surface); border-radius: var(--radius-l); padding: 24px; display: flex; flex-direction: column; gap: 8px; }
-  .step h3 { font-size: var(--fs-lead); font-weight: 600; }
-  .step__n { font-size: var(--fs-caption); font-weight: 600; color: var(--sage-text); letter-spacing: .06em; }
-  .steps__list .step:nth-child(2) { transition-delay: .1s; }
-  .steps__list .step:nth-child(3) { transition-delay: .2s; }
-  .steps__list .step:nth-child(4) { transition-delay: .3s; }
+  /* the orange dot that hops (position set by the script) */
+  .ax-hop { position: absolute; left: 0; top: 0; z-index: 5; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--orange); opacity: 0; pointer-events: none; will-change: transform; }
+  /* the thin ring left where the dot lands (--r from 0 to 1, set by the script; 1 = gone) */
+  .ax-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--orange); opacity: calc((1 - var(--r, 1)) * .8); transform: scale(calc(1 + var(--r, 1) * 2.4)); pointer-events: none; }
 
+  /* ---------- A note, in the video's style: white card, line border, dot + WCAG tag ---------- */
+  .ax-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ax-note { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-l); text-align: left; font-size: var(--fs-small); font-weight: 500; line-height: 1.35; color: var(--ink);
+    opacity: 0; transform: translateY(12px) scale(.94); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-spring), border-color var(--dur-base); }
+  .ax-note.is-on { opacity: 1; transform: none; }
+  .ax-note__tag { display: block; margin-bottom: 4px; font-size: var(--fs-caption); color: var(--ink-2); }
+  .ax-note__n { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--orange-text); color: var(--white); font-size: var(--fs-caption); display: grid; place-items: center; }
+  .ax-note__n > * { grid-area: 1 / 1; font-style: normal; transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-spring); }
+  .ax-note__n i, .ax-note.is-fixed .ax-note__n b { opacity: 0; transform: scale(.4); }
+  .ax-note.is-fixed .ax-note__n i { opacity: 1; transform: none; }
+  .ax-note.is-fixed .ax-note__n { background: var(--ink); }
+  .ax-note__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); }
+
+  /* ---------- 3. Sky: the checkout ---------- */
+  .ax-sky { --len: 660vh; }
+  .ax-sky__art { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 300px); gap: 48px; align-items: center; }
+  .ax-mock { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 28px; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-xl); text-align: left; }
+  .ax-mock p { margin: 0; }
+  .ax-mock__k { font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
+  .ax-mock__h { font-size: var(--fs-h3); font-weight: 600; line-height: 1.1; color: var(--ink); margin-top: -8px !important; }
+  .ax-b { position: relative; }
+  /* the numbered marker on each barrier: orange, then a check once fixed */
+  .ax-mark { position: absolute; top: 50%; right: -42px; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--orange-text); color: var(--white); font-size: var(--fs-caption); display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity var(--dur-fast), transform var(--dur-base) var(--ease-spring), background-color var(--dur-base); }
+  .ax-mark > b, .ax-mark > i { grid-area: 1 / 1; font-style: normal; transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-spring); }
+  .ax-mark > i { opacity: 0; transform: scale(.4); }
+  .ax-b.is-found .ax-mark { opacity: 1; transform: none; }
+  .ax-b.is-fixed .ax-mark { background: var(--ink); }
+  .ax-b.is-fixed .ax-mark > b { opacity: 0; transform: scale(.4); }
+  .ax-b.is-fixed .ax-mark > i { opacity: 1; transform: none; }
+  /* 1. text too light, then readable */
+  .ax-mock__low { font-size: var(--fs-body); color: var(--ink-faint); transition: color var(--dur-slow) var(--ease-out); }
+  .ax-b--low.is-fixed .ax-mock__low { color: var(--ink-2); }
+  /* 2. two options, no focus, then a focus ring on the first one */
+  .ax-b--opts { display: flex; gap: 8px; }
+  .ax-opt { flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid var(--line); border-radius: var(--radius-m); font-size: var(--fs-small); color: var(--ink); outline: 3px solid transparent; outline-offset: 2px; transition: outline-color var(--dur-base); }
+  .ax-opt__r { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink-2); }
+  .ax-opt:first-child .ax-opt__r { border: 5px solid var(--ink); }
+  .ax-b--opts.is-fixed .ax-opt:first-child { outline-color: var(--focus); }
+  /* 3. a field with no label, then "Email" */
+  .ax-b--field { display: flex; flex-direction: column; gap: 6px; }
+  .ax-mock__label { font-size: var(--fs-caption); font-weight: 500; color: var(--ink-2); opacity: 0; transform: translateY(6px); transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-out); }
+  .ax-b--field.is-fixed .ax-mock__label { opacity: 1; transform: none; }
+  .ax-mock__input { display: flex; align-items: center; height: 44px; padding: 0 14px; border: 2px solid var(--ink-faint); border-radius: var(--radius-m); }
+  .ax-mock__input i { width: 40%; height: 8px; border-radius: var(--radius-pill); background: var(--surface-2); }
+  /* 4. a tiny Pay button, then full size */
+  .ax-b--pay { display: flex; justify-content: flex-end; }
+  .ax-pay { display: grid; place-items: center; width: 100%; height: 52px; border-radius: var(--radius-pill); background: var(--btn); color: var(--white); font-size: var(--fs-small); font-weight: 500; transform: scale(.22, .5); transform-origin: 100% 50%; transition: transform var(--dur-slow) var(--ease-spring); }
+  .ax-b--pay.is-fixed .ax-pay { transform: none; }
+  .ax-b--pay .ax-mark { right: -42px; }
+
+  /* the fixed checkout, still version only */
+  .ax-sky__fixed { display: none; }
+  /* a deck: the last card on top, the others peek out underneath */
+  .ax-pile2 { position: relative; display: grid; padding-bottom: 24px; }
+  .ax-pile2 > .ax-note { position: relative; grid-area: 1 / 1; transform-origin: 50% 100%; box-shadow: 0 8px 24px rgba(18,22,20,.08); }
+  .ax-pile2 > .ax-note:nth-child(1) { transform: translateY(24px) scale(.88); }
+  .ax-pile2 > .ax-note:nth-child(2) { transform: translateY(16px) scale(.92); }
+  .ax-pile2 > .ax-note:nth-child(3) { transform: translateY(8px) scale(.96); }
+  .ax-pile2 > .ax-note:nth-child(4) { z-index: 1; }
+  .ax-pile2 > .ax-note:not(:nth-child(4)) > * { visibility: hidden; }
+  .ax-pile2__ok { position: absolute; top: -18px; right: -14px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--white); font-size: var(--fs-h4); display: grid; place-items: center; }
+
+  /* ---------- 4. Crédit Agricole: screens in a row ---------- */
+  .ax-ca { --len: 700vh; }
+  .ax-ca__art { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .ax-count { margin: 0; font-size: var(--fs-h3); font-weight: 500; color: var(--ink-2); }
+  .ax-count b { font-size: var(--fs-h1); font-weight: 600; color: var(--orange-text); font-variant-numeric: tabular-nums; }
+  .ax-track { --sw: 420px; --gap: 48px; display: flex; gap: var(--gap); width: var(--sw); transform: translateX(var(--tx, 0px)); will-change: transform; }
+  .ax-slot { position: relative; flex: none; width: var(--sw); height: 400px; display: grid; place-items: center; opacity: .25; transition: opacity var(--dur-slow) var(--ease-out); }
+  .ax-slot.is-cur { opacity: 1; }
+  .ax-phone { width: 190px; height: 380px; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-xl); }
+  .ax-phone > * { display: block; border-radius: var(--radius-pill); background: var(--surface-2); }
+  .ax-phone__top { display: flex; justify-content: space-between; background: none; }
+  .ax-phone__top i { width: 22px; height: 22px; border-radius: 50%; background: var(--line); }
+  .ax-phone__h { height: 16px; width: 70%; background: var(--line); }
+  .ax-phone__img { height: 120px; border-radius: var(--radius-l); }
+  .ax-phone__l { height: 10px; } .ax-phone__l--s { width: 60%; }
+  .ax-phone__btn { margin-top: auto; height: 40px; background: var(--btn); }
+  .ax-note--ca { position: absolute; width: 200px; padding: 10px 12px; gap: 10px; font-size: var(--fs-caption); box-shadow: 0 8px 24px rgba(18,22,20,.08); }
+  .ax-note--ca .ax-note__n { width: 22px; height: 22px; }
+  .ax-note--ca .ax-note__n b::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--white); display: block; }
+  .ax-note--ca .ax-note__tag { font-size: var(--fs-meta); }
+  .ax-note--p0 { top: 6%; left: -4%; rotate: -4deg; }
+  .ax-note--p1 { top: 22%; right: -6%; rotate: 3deg; }
+  .ax-note--p2 { top: 44%; left: -8%; rotate: 2deg; }
+  .ax-note--p3 { top: 62%; right: -4%; rotate: -3deg; }
+  .ax-note--p4 { bottom: 2%; left: 2%; rotate: -2deg; }
+
+  /* ---------- 5. Shift left ---------- */
+  .ax-shift { --len: 560vh; }
+  /* at the end the Design dot grows over the whole screen and turns into the results' orange */
+  .ax-zoom { position: absolute; transform-origin: 50% 50%; left: 0; top: 0; z-index: 8; border-radius: 50%; background: var(--orange); opacity: 0; pointer-events: none; will-change: transform; }
+  .ax-shift__art { width: min(100%, 640px); display: flex; flex-direction: column; align-items: center; gap: 40px; padding-top: 104px; }
+  .ax-pipe { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; justify-content: space-between; position: relative; }
+  .ax-pipe::before { content: ''; position: absolute; left: 16%; right: 16%; top: 27px; height: 2px; background: var(--line); }
+  .ax-node { position: relative; width: 32%; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: var(--fs-h4); font-weight: 500; color: var(--ink); }
+  .ax-node__c { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--ink); background: var(--bg); transition: background-color var(--dur-slow) var(--ease-out), border-color var(--dur-slow); }
+  .ax-shift__art.is-born .ax-node:first-child .ax-node__c { background: var(--orange); border-color: var(--orange); }
+  /* the defects piled on Test, from the scene before */
+  .ax-pile { position: absolute; top: -32px; right: 0; width: 32%; height: 96px; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+  .ax-pile__n { position: absolute; left: 50%; bottom: 0; display: flex; align-items: center; gap: 6px; padding: 6px 12px; translate: -50% 0; background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-m); font-size: var(--fs-caption); color: var(--ink-2); white-space: nowrap; }
+  .ax-pile__n:nth-child(1) { rotate: -5deg; bottom: 0; } .ax-pile__n:nth-child(2) { rotate: 4deg; bottom: 30px; } .ax-pile__n:nth-child(3) { rotate: -2deg; bottom: 60px; }
+  .ax-shift__art.is-born .ax-pile { opacity: 0; transform: translateY(16px); }
+  .ax-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 520px; }
+  .ax-chips li { padding: 10px 16px; border-radius: var(--radius-pill); background: var(--white); border: 2px solid var(--line); font-size: var(--fs-small); font-weight: 500; color: var(--ink); opacity: 0; transform: translateY(-16px) scale(.8); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-spring); }
+  .ax-chips li.is-on { opacity: 1; transform: none; }
+
+  /* ---------- 6. Results, on dark ---------- */
+  .ts-results { --len: 620vh; background: var(--orange-text); color: var(--white); }
+  .ts-res { list-style: none; margin: 0; padding: 0; display: grid; place-items: center; }
+  .ts-res > li { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 16px; will-change: transform, filter, opacity; }
+  .ts-res__num { font-size: min(calc(var(--fs-display) * 1.4), 15vw); font-weight: 500; line-height: 1; color: var(--white); }
+  .ts-res > li > span { font-size: var(--fs-h3); max-width: 28ch; }
+  .ts-res > .ts-res__end { gap: 16px; }
+  .ts-res p { margin: 0; }
+  .ax-next__k { font-size: var(--fs-h4); font-weight: 500; }
+  .ax-next__t { font-size: var(--fs-h1); font-weight: 500; line-height: 1.15; max-width: 18ch; margin-bottom: 16px !important; }
+  .ts-res__line { font-size: var(--fs-h1); font-weight: 500; line-height: 1.15; max-width: 22ch; color: var(--white); }
+
+  /* ---------- Mobile ---------- */
   @media (max-width: 900px) {
-    .measure { grid-template-columns: 1fr; }
-    .steps__list { grid-template-columns: 1fr; }
-    .visual-slot--wide { aspect-ratio: 4 / 3; }
+    .ts { --hdr: 80px; }
+    .ts-big { font-size: var(--fs-h4); }
+    .ts-vid__frame { --gap: 24px; }
+    .ax-box { gap: 24px; }
+    .ax-sky__art { grid-template-columns: 1fr; gap: 16px; width: min(100%, 420px); }
+    .ax-mock { padding: 18px 20px; gap: 10px; border-radius: var(--radius-l); margin-right: 36px; }
+    .ax-mock__h { font-size: var(--fs-h4); margin-top: -4px !important; }
+    .ax-mock__low { font-size: var(--fs-small); }
+    .ax-opt { padding: 8px 10px; font-size: var(--fs-caption); }
+    .ax-mock__input { height: 36px; }
+    .ax-pay { height: 40px; }
+    .ax-mark { right: -36px; width: 24px; height: 24px; margin-top: -12px; }
+    .ax-b--pay .ax-mark { right: -36px; }
+    .ax-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ax-note { padding: 8px 10px; gap: 8px; font-size: var(--fs-caption); border-radius: var(--radius-m); }
+    .ax-note__tag { font-size: var(--fs-meta); margin-bottom: 2px; }
+    .ax-note__n { width: 22px; height: 22px; }
+    .ax-track { --sw: 300px; --gap: 24px; }
+    .ax-slot { height: 330px; }
+    .ax-phone { width: 150px; height: 310px; padding: 14px 10px; gap: 10px; }
+    .ax-phone__img { height: 90px; }
+    .ax-note--ca { width: 150px; padding: 8px 10px; }
+    .ax-shift__art { gap: 32px; padding-top: 64px; }
+    .ax-node { font-size: var(--fs-small); }
+    .ax-node__c { width: 44px; height: 44px; }
+    .ax-pipe::before { top: 21px; }
+    .ax-pile__n { font-size: var(--fs-meta); padding: 4px 8px; }
+    .ax-chips li { padding: 8px 12px; font-size: var(--fs-caption); }
+    .ax-pile2 { margin-right: 36px; }
   }
+
+  /* ---------- Still version: reduced motion, no JS or "Read without animation" ---------- */
+  :global(:is(.ts-still, .no-js)) .ts-scene { height: auto; margin-top: 0; }
+  :global(:is(.ts-still, .no-js)) .ts-stage { position: static; height: auto; padding: var(--space-section) 0 0; overflow: visible; display: block; }
+  :global(:is(.ts-still, .no-js)) .ts-results .ts-stage { padding: var(--space-section) 0; }
+  :global(:is(.ts-still, .no-js)) .ts-vid__frame { --vs: 1; width: min(100% - 2 * var(--gutter), var(--maxw)); margin: 0 auto; transform: none; }
+  :global(:is(.ts-still, .no-js)) .ts-big :global(.w) { opacity: 1; filter: none; }
+  :global(:is(.ts-still, .no-js)) .ax-box { height: auto; gap: var(--space-block); }
+  :global(:is(.ts-still, .no-js)) .ax-say { display: contents; }
+  :global(:is(.ts-still, .no-js)) .ax-say > * { grid-area: auto; opacity: 1; transform: none; filter: none; }
+  :global(:is(.ts-still, .no-js)) .ax-case { order: 0; margin-bottom: calc(16px - var(--space-block)); }
+  :global(:is(.ts-still, .no-js)) .ax-say > h2 { order: 1; }
+  :global(:is(.ts-still, .no-js)) .ax-art { order: 2; }
+  :global(:is(.ts-still, .no-js)) .ax-say > p { order: 3; font-size: var(--fs-lead); font-weight: 400; line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+  :global(:is(.ts-still, .no-js)) .ax-sky__fixed { order: 4; display: grid; }
+  :global(:is(.ts-still, .no-js)) .ax-shift .ts-stage { padding-bottom: var(--space-section); }
+  :global(:is(.ts-still, .no-js)) :is(.ax-hop, .ax-zoom) { display: none; }
+  :global(:is(.ts-still, .no-js)) .ax-track { width: auto; transform: none; }
+  :global(:is(.ts-still, .no-js)) .ax-slot:not(:first-child) { display: none; }
+  :global(:is(.ts-still, .no-js)) .ts-res { gap: var(--space-section); }
+  :global(:is(.ts-still, .no-js)) .ts-res > li { grid-area: auto; }
 </style>
 
-<style>
-  .ca-hero__phones { position: absolute; top: 4.6%; left: 50%; height: 91%; width: auto !important; object-fit: contain !important; transform: translateX(-2%); }
-  .ca-hero__title {
-    position: absolute; left: 3%; top: 33%; width: 42%;
-    color: var(--white); font-weight: 600; font-size: clamp(24px, 4.7vw, 62px); line-height: 1.2; text-align: center;
+<script>
+  const root = document.querySelector('.ax');
+  const html = document.documentElement;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const io = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const on = (el, c, v) => el && el.classList.toggle(c, !!v);
+  const css = getComputedStyle(document.documentElement), ORANGE = css.getPropertyValue('--orange').trim(), ORANGE_TEXT = css.getPropertyValue('--orange-text').trim();
+  const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
+  const centre = (el, o) => { const q = el.getBoundingClientRect(); return { x: q.left - o.left + q.width / 2, y: q.top - o.top + q.height / 2 }; };
+
+  // split the big lines into words once
+  root.querySelectorAll('[data-words]').forEach((el) => {
+    el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ');
+  });
+  const focus = (el, t) => { const ws = el.querySelectorAll('.w'), n = Math.round(t * ws.length); ws.forEach((w, i) => on(w, 'is-on', i < n)); };
+  // two lines in the same place: the first comes into focus, leaves at `swap`, the second comes into focus after it
+  const say = (s, u, swap) => {
+    const [a, b] = s.querySelectorAll('.ax-say > *');
+    focus(a, seg(u, -.75, .3)); on(a, 'is-out', u > swap);
+    focus(b, seg(u, swap + .1, swap + .8)); on(b, 'is-out', u <= swap);
+  };
+  // a ring where the dot lands: grows and fades in the .3 viewports after the landing
+  const ring = (el, u, at) => el && el.style.setProperty('--r', u < at ? 1 : seg(u, at, at + .3).toFixed(3));
+
+  // the orange dot hops from one target to the next: keys = [[u of landing, element], ...]
+  // before the first landing it drops from above; after `until` it fades out
+  const hop = (dot, box, keys, u, until) => {
+    const o = box.getBoundingClientRect(), D = .32;
+    if (u < keys[0][0] - D || u > until) { dot.style.opacity = '0'; return; }
+    dot.style.opacity = '1';
+    let i = keys.findIndex(([at]) => u < at), x, y, sq = 1;
+    if (i === -1) { ({ x, y } = centre(keys.at(-1)[1], o)); }
+    else {
+      const to = centre(keys[i][1], o), from = i ? centre(keys[i - 1][1], o) : { x: to.x, y: to.y - 180 };
+      const start = Math.max(keys[i][0] - D, i ? keys[i - 1][0] : -9), t = seg(u, start, keys[i][0]);
+      x = lerp(from.x, to.x, io(t));
+      y = i ? lerp(from.y, to.y, t) - Math.sin(Math.PI * t) * 90 : lerp(from.y, to.y, t * t);
+      sq = t > .9 ? .8 : 1;
+    }
+    dot.style.transform = `translate(${x}px, ${y}px) scale(${2 - sq}, ${sq})`;
+  };
+
+  // u = viewports scrolled into the scene (negative while it's still coming in from below)
+  const scenes = {
+    video(s) {
+      const t = ease(seg(scrollY, 0, s.offsetTop + .8 * innerHeight));
+      const f = s.querySelector('.ts-vid__frame'), vs = lerp(innerWidth > 900 ? .4 : .5, 1, t);
+      f.style.setProperty('--vs', vs.toFixed(4));
+      const pad = parseFloat(getComputedStyle(f.parentElement.closest('.ts-stage')).paddingTop) || 0;
+      f.style.setProperty('--ty', `${(((innerHeight - f.offsetHeight) / 2 - pad) * t).toFixed(1)}px`);
+      on(f, 'is-small', vs < .96);
+      const r = s.getBoundingClientRect();
+      window.axVideo?.(t > .98, r.bottom > innerHeight * .3);
+    },
+
+    sky(s, u) {
+      const art = s.querySelector('.ax-art'), bs = [...s.querySelectorAll('[data-b]')], notes = [...s.querySelectorAll('[data-note]')];
+      say(s, u, 2.5);
+      on(art, 'is-off', u < .1);
+      // found: the dot lands on each barrier; fixed: it comes back to each one, after the second line
+      const FOUND = [.6, 1.05, 1.5, 1.95], FIX = [3.4, 3.8, 4.2, 4.6];
+      bs.forEach((b, i) => {
+        on(b, 'is-found', u >= FOUND[i]); on(notes[i], 'is-on', u >= FOUND[i]);
+        on(b, 'is-fixed', u >= FIX[i]); on(notes[i], 'is-fixed', u >= FIX[i]);
+        ring(b.querySelector('.ax-ring'), u, u < FIX[i] ? FOUND[i] : FIX[i]);
+      });
+      const marks = bs.map((b) => b.querySelector('.ax-mark'));
+      const keys = u < 3.0 ? FOUND.map((at, i) => [at, marks[i]]) : FIX.map((at, i) => [at, marks[i]]);
+      hop(s.querySelector('.ax-hop'), art, keys, u, u < 3.0 ? 2.4 : 5.0);
+    },
+
+    ca(s, u) {
+      const art = s.querySelector('.ax-art'), track = s.querySelector('.ax-track'), slots = [...s.querySelectorAll('[data-slot]')];
+      say(s, u, 4.8);
+      on(art, 'is-off', u < .1);
+      // screen k arrives at A[k] and its five notes pop in, faster and faster; the first screen also gets fixed
+      const A = [.3, 1.95, 2.95, 3.6, 4.0, 4.25, 4.45], STEP = [.15, .12, .08, .05, .03, .02, .02];
+      let shown = 0;
+      slots.forEach((sl, k) => {
+        sl.querySelectorAll('[data-note]').forEach((n, j) => {
+          const at = A[k] + .2 + j * STEP[k], v = u >= at; on(n, 'is-on', v); if (v) shown++;
+          on(n, 'is-fixed', k === 0 && u >= 1.35 + j * .08);
+        });
+      });
+      // the row slides to the current screen
+      const pos = A.reduce((p, at, k) => (k ? p + io(seg(u, at - .3, at)) : p), 0);
+      const sw = slots[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0);
+      track.style.setProperty('--tx', `${(-pos * sw).toFixed(1)}px`);
+      slots.forEach((sl, k) => on(sl, 'is-cur', Math.abs(pos - k) < .5));
+      // the count: the notes on screen, stretched to 300 by the last screen
+      const c = shown / (slots.length * 5), n = Math.round(300 * Math.pow(c, 1.6));
+      s.querySelector('[data-count]').textContent = c >= 1 ? '300+' : String(n);
+    },
+
+    shift(s, u) {
+      const art = s.querySelector('.ax-art'), nodes = [...s.querySelectorAll('.ax-node__c')];
+      say(s, u, 2.1);
+      on(art, 'is-off', u < .1);
+      // the dot lands on Test (where the defects were), then goes back to Develop and Design
+      const keys = [[.45, nodes[2]], [1.2, nodes[1]], [1.7, nodes[0]]];
+      hop(s.querySelector('.ax-hop'), art, keys, u, 9);
+      ring(nodes[2].querySelector('.ax-ring'), u, .45);
+      ring(nodes[0].querySelector('.ax-ring'), u, 1.7);
+      on(art, 'is-born', u >= 1.7);
+      // the kit comes out of Design, one chip at a time, with the second line
+      s.querySelectorAll('.ax-chips li').forEach((li, i) => on(li, 'is-on', u >= 2.6 + i * .15));
+      // zoom: the Design dot grows, everything else blurs, the screen becomes orange; the results start on the same colour
+      const g = seg(u, 3.7, 4.5), zoom = s.querySelector('.ax-zoom'), box = s.querySelector('.ax-box');
+      zoom.style.opacity = g > 0 ? '1' : '0';
+      box.style.filter = g > 0 ? `blur(${(g * 14).toFixed(1)}px)` : '';
+      if (g > 0) {
+        const st = s.querySelector('.ts-stage').getBoundingClientRect(), n = nodes[0].getBoundingClientRect();
+        const cover = 2.2 * Math.hypot(innerWidth, innerHeight) / n.width, t = g * g;
+        zoom.style.width = zoom.style.height = `${n.width}px`;
+        zoom.style.transform = `translate(${n.left - st.left}px, ${n.top - st.top}px) scale(${lerp(1, cover, t).toFixed(3)})`;
+        zoom.style.background = mixHex(ORANGE, ORANGE_TEXT, seg(g, .4, 1));
+      }
+    },
+
+    results(s, u, U) {
+      const items = [...s.querySelectorAll('.ts-res > li')], n = items.length, p = clamp(u / U);
+      items.forEach((li, i) => {
+        const l = (p - i / n) * n, a = i === 0 ? seg(l, 0, .12) : seg(l, 0, .3), b = i < n - 1 ? seg(l, .7, 1) : 0, v = a * (1 - b);
+        li.style.opacity = String(v);
+        li.style.filter = v > .99 ? '' : `blur(${(1 - a) * 16 + b * 16}px)`;
+        li.style.transform = `scale(${.9 + .1 * a + .15 * b})`;
+        li.toggleAttribute('inert', v < .5);
+      });
+    },
+  };
+
+  // the video: cover with play, then pause, sound and transcript (as in tre-storie.astro, no captions)
+  {
+    const fig = root.querySelector('[data-player]'), v = fig.querySelector('video');
+    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+    portrait.addEventListener('change', () => {
+      const at = v.currentTime, playing = !v.paused;
+      v.src = portrait.matches ? v.dataset.tall : v.dataset.wide;
+      v.addEventListener('loadedmetadata', () => { v.currentTime = at; if (playing) v.play().catch(() => {}); }, { once: true });
+      v.load();
+    });
+    const cover = fig.querySelector('[data-start]'), bar = fig.querySelector('.ts-vid__bar'), tr = fig.querySelector('.ts-vid__tr');
+    const play = fig.querySelector('[data-play]'), trBtn = fig.querySelector('[data-tr]');
+    let idle;
+    const ui = (onNow) => {
+      clearTimeout(idle); fig.classList.toggle('is-ui', onNow);
+      if (onNow && !v.paused) idle = setTimeout(() => { if (!fig.contains(document.activeElement) || document.activeElement === v) fig.classList.remove('is-ui'); }, 2500);
+    };
+    fig.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ui(true); });
+    fig.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !v.paused) ui(false); });
+    const small = () => fig.classList.contains('is-small');
+    v.addEventListener('click', (e) => {
+      if (small()) { v.pause(); return; }
+      if (e.pointerType && e.pointerType !== 'mouse') ui(!fig.classList.contains('is-ui')); else v.paused ? v.play() : v.pause();
+    });
+    const scene = fig.closest('.ts-vid');
+    const grow = () => {
+      if (!small() || html.classList.contains('ts-still')) return;
+      scrollTo({ top: scene.offsetTop + .8 * innerHeight, behavior: 'smooth' });
+    };
+    let started = false;
+    const resume = fig.querySelector('[data-resume]');
+    const syncResume = () => { resume.hidden = !(started && v.paused && small()); };
+    new MutationObserver(syncResume).observe(fig, { attributes: true, attributeFilter: ['class'] });
+    resume.addEventListener('click', () => { v.play(); grow(); setTimeout(() => play.focus({ preventScroll: true }), 900); });
+    fig.addEventListener('focusin', () => ui(true));
+    const sync = () => {
+      fig.querySelectorAll('[data-icon]').forEach((i) => (i.hidden = i.dataset.icon !== (v.paused ? 'play' : 'pause')));
+      play.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video');
+      ui(v.paused || fig.classList.contains('is-ui'));
+    };
+    ['play', 'pause', 'ended'].forEach((e) => v.addEventListener(e, () => { sync(); syncResume(); }));
+    const sound = fig.querySelector('[data-sound]'), vol = fig.querySelector('[data-volume]');
+    const syncSound = () => {
+      const off = v.muted || v.volume === 0;
+      sound.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+      fig.querySelectorAll('[data-snd]').forEach((i) => (i.hidden = i.dataset.snd !== (off ? 'off' : 'on')));
+      vol.value = off ? 0 : v.volume;
+      vol.setAttribute('aria-valuetext', Math.round((off ? 0 : v.volume) * 100) + '%');
+    };
+    v.addEventListener('volumechange', syncSound);
+    sound.addEventListener('click', () => { if (v.volume === 0) v.volume = 1; v.muted = !v.muted; });
+    vol.addEventListener('input', () => { v.volume = +vol.value; v.muted = +vol.value === 0; });
+    const mmss = (t) => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+    const now = fig.querySelector('[data-now]'), dur = fig.querySelector('[data-dur]');
+    v.addEventListener('timeupdate', () => (now.textContent = mmss(v.currentTime)));
+    const setDur = () => (dur.textContent = mmss(v.duration));
+    v.addEventListener('loadedmetadata', setDur); if (v.readyState) setDur();
+    const start = (withSound) => {
+      started = true; cover.hidden = true; bar.hidden = false;
+      v.muted = !withSound; syncSound();
+      v.play().catch(() => { v.muted = true; syncSound(); v.play().catch(() => {}); });
+    };
+    cover.addEventListener('click', () => {
+      const wasSmall = small(); start(true); grow();
+      setTimeout(() => play.focus({ preventScroll: true }), wasSmall ? 900 : 0);
+    });
+    // called by the scroll: it starts by itself once it fills the screen (never in the still version or with Pause on)
+    window.axVideo = (full, inView) => {
+      if (full && !started && !html.classList.contains('is-paused')) start(true);
+      if (!inView && !v.paused) v.pause();
+    };
+    play.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
+    trBtn.addEventListener('click', () => {
+      const open = tr.hidden; tr.hidden = !open; trBtn.setAttribute('aria-expanded', String(open));
+      if (open) v.pause();
+    });
   }
 
-  /* 300+ defects: notes fan out when the section enters */
-  .defects { aspect-ratio: 540 / 480; }
-  .defects__num { position: absolute; left: 9.5%; top: 28.5%; width: 71.6%; }
-  .defects__word { position: absolute; left: 9.3%; top: 52%; font-size: clamp(36px, 4.8vw, 64px); font-weight: 500; color: #037787; }
-  .defects__notes { position: absolute; left: 50%; top: 47%; width: 34.2%; }
-  .note {
-    position: absolute; inset: 0 auto auto 0; width: 100%;
-    background: var(--white); border-radius: var(--radius-m); padding: 8px;
-    box-shadow: 0 1px 1px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.15);
-    display: flex; flex-direction: column; gap: 8px;
-    font-family: Inter, system-ui, sans-serif; font-size: var(--fs-meta); line-height: 1.5; color: #2c2c2c;
-    transition: transform var(--dur-story) var(--ease-spring);
+  // the header leaves when you scroll down and comes back, solid, as soon as you scroll up
+  {
+    const pill = document.querySelector('[data-profile-toggle]');
+    html.classList.add('ts-hdr');
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY, menuOpen = pill?.getAttribute('aria-expanded') === 'true';
+      if (y < 80 || y < lastY - 2 || menuOpen) html.classList.remove('ts-hdr-away');
+      else if (y > lastY + 2) html.classList.add('ts-hdr-away');
+      lastY = y;
+    }, { passive: true });
+    document.querySelector('.site-header')?.addEventListener('focusin', () => html.classList.remove('ts-hdr-away'));
   }
-  .note__tag { background: #037787; color: var(--white); border-radius: 4px; padding: 0 7px; font-weight: 500; font-size: var(--fs-meta); }
-  .reveal.is-in .note--0 { transform: rotate(12.85deg) translate(-4%, 8%); transition-delay: .15s; }
-  .reveal.is-in .note--1 { transform: rotate(-9deg); transition-delay: .25s; }
-  .reveal.is-in .note--2 { transform: rotate(6.87deg) translate(2%, 2%); transition-delay: .35s; }
-  .note--3 { z-index: 1; }
 
-  .draw-in { clip-path: inset(0 100% 0 0); transition: clip-path var(--dur-story) var(--ease-out) .2s; }
-  .reveal.is-in .draw-in { clip-path: inset(0 0 0 0); }
-  :global(.no-js) .draw-in { clip-path: none; }
-</style>
+  // the scroll, and the still version. The markup is the last frame: going still = forget what the scroll set
+  const list = [...root.querySelectorAll('[data-scene]')];
+  const lastFrame = [...root.querySelectorAll('[class]')].map((el) => [el, el.getAttribute('class')]);
+  let ticking = false;
+  const tick = () => {
+    ticking = false;
+    if (html.classList.contains('ts-still')) return;
+    const vh = innerHeight;
+    for (const s of list) {
+      const r = s.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > 2 * vh) continue;
+      scenes[s.dataset.scene]?.(s, -r.top / vh, Math.max(.01, (s.offsetHeight - vh) / vh));
+    }
+  };
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
+  // each illustration shrinks to fit the space the text leaves on short screens (CSS scale, the transform stays free)
+  const fit = () => {
+    if (html.classList.contains('ts-still')) return;
+    root.querySelectorAll('.ax-box').forEach((box) => {
+      const art = box.querySelector('.ax-art');
+      art.style.scale = art.style.marginBottom = art.style.transformOrigin = '';
+      const kids = [...box.children], gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+      const room = box.clientHeight - kids.filter((c) => c !== art).reduce((h, c) => h + c.offsetHeight, 0) - gap * (kids.length - 1);
+      const k = Math.min(1, room / art.offsetHeight, box.clientWidth / art.offsetWidth);
+      if (k < 1) { art.style.scale = k.toFixed(3); art.style.transformOrigin = '50% 0'; art.style.marginBottom = `${(k - 1) * art.offsetHeight}px`; }
+    });
+  };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', () => { fit(); req(); });
+
+  // "Read without animation": starts on with reduced motion, remembered on this device; the switch stays where it was on screen
+  const btn = root.querySelector('[data-still]');
+  const setStill = (still, keepPlace) => {
+    const was = btn.getBoundingClientRect().top;
+    html.classList.toggle('ts-still', still);
+    btn.setAttribute('aria-checked', String(still));
+    if (still) {
+      lastFrame.forEach(([el, c]) => { if (!el.closest('[data-player]')) el.setAttribute('class', c); });
+      root.querySelectorAll('[style]').forEach((el) => el.removeAttribute('style'));
+      root.querySelectorAll('.ts-res > li[inert]').forEach((li) => li.removeAttribute('inert'));
+      root.querySelectorAll('[data-count]').forEach((el) => (el.textContent = '300+'));
+    } else { fit(); req(); }
+    if (keepPlace) scrollBy({ top: btn.getBoundingClientRect().top - was, behavior: 'instant' });
+  };
+  let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { const saved = localStorage.getItem('still'); if (saved !== null) still = saved === '1'; } catch {}
+  setStill(still, false);
+  document.fonts?.ready.then(fit);
+  btn.addEventListener('click', () => {
+    const next = btn.getAttribute('aria-checked') !== 'true';
+    try { localStorage.setItem('still', next ? '1' : '0'); } catch {}
+    setStill(next, true);
+  });
+</script>
